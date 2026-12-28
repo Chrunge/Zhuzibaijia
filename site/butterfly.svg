@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+<g fill="#ad482c" transform="translate(26 27) rotate(-15)">
+<path id="wing" fill-rule="evenodd" d="M-1 1Q-6-19-20-20C-25-19-23-8-21-5Q-20-2-14 0C-24 3-18 18-12 15Q-11 21-9 20Q-4 13-1 1M-3-2Q-10-15-19-17Q-13-13-3-2M-5-2Q-14-10-20-10Q-17-6-5-2M-5 0L-19-5Q-15-1-5 0M-4 2Q-17 2-16 7Q-11 3-4 2M-4 3Q-7 11-12 13Q-12 9-4 3M-10-3Q-13-3-14-4Z"/>
+<use href="#wing" transform="scale(-1 1)"/>
+<path d="M0 12Q-3-1 0-5Q3-1 0 12"/>
+<path stroke="#ad482c" stroke-width="1.2" stroke-linecap="round" fill="none" d="M0-2Q-1-10-6-13M0-2Q1-10 6-13"/>
+</g></svg>
