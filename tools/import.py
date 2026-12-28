@@ -8,9 +8,10 @@ from lxml import html as H
 from pypdf import PdfReader
 
 html,pdf=map(Path,sys.argv[1:])
-out=Path(__file__).resolve().parents[1]/'site'
+root=Path(__file__).resolve().parents[1]
+out=root/'site'
 out.mkdir(exist_ok=True)
-from lxml import html as H
+summaries=json.loads((root/'data/summaries.json').read_text('utf8'))
 s=html.read_text('utf8')
 doc=H.fromstring(s)
 def txt(e):return e.text_content().strip()
@@ -50,7 +51,11 @@ for n,chapter in enumerate(cls(doc,'chap'),1):
  book['end']={'title':txt(end.find('h3')),'body':[txt(c) for c in cls(end,'thought')],
   'parallel':[txt(end.find('h4')),*(txt(cls(end,k)[0].find('p')) for k in ['original','literal','note'])],
   'related':txt(cls(end,'introline')[0])}
+ book['summary']=summaries.pop(book['title'])
+ starts=[step['from'] for step in book['summary']['steps']]
+ assert starts[0]==1 and starts==sorted(set(starts)) and starts[-1]<=len(book['sections']),book['title']
  books.append(book)
+assert not summaries
 # Retain the reflective prose without reprinting the extracts from the seven chapters.
 essays=[{'title':txt(e.find('h2')),'parts':[[c.tag,txt(c)] for c in e if c.tag in ['p','h4']]} for e in cls(doc,'finish')]
 assert len(books)==7 and sum(len(b['sections']) for b in books)==62

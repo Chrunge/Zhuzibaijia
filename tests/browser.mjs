@@ -27,6 +27,18 @@ try{
     assert.equal(await el('.passage').count(),count);
     assert.equal(await el('.section').count(),await el('.section > .reflection:last-child').count());
     assert.equal(await el('.ending').count(),1);
+    const n=i+1;
+    await nav('summary'+n);
+    await el('nav a[href="#summary'+n+'"][aria-current="location"]').waitFor({state:'attached'});
+    assert(await visible('#text > .ending + .chapter-summary:last-child'));
+    const steps=await p.evaluate(i=>window.ZHUANGZI.books[i].summary.steps,i);
+    assert.equal(await el('.chapter-summary li').count(),steps.length);
+    for(const [j,step] of steps.entries()){
+      const target='#z'+n+'_'+step.from;
+      const link=el('#flow'+n+'_'+(j+1)+' a');
+      assert.equal(await link.getAttribute('href'),target);
+      assert.equal(await el(target).count(),1);
+    }
     for(const mode of ['original','translation','paired']){
       await click('button[data-mode="'+mode+'"]');
       assert.equal(await visible('.pair .original'),mode!=='translation');
@@ -34,6 +46,21 @@ try{
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow at '+width+' '+i);
     }
   }
+  await click('#flow7_2 a');
+  await p.waitForFunction(()=>location.hash==='#z7_3');
+  await nav('summary7');
+  await click('#notes');
+  assert(!await visible('.chapter-summary')&&!await visible('nav a[href="#summary7"]'));
+  assert(!new URL(p.url()).hash.startsWith('#summary'));
+  await click('#find');
+  await el('#query').fill('天与人的界线');
+  await click('#hits a[href="#flow6_1"]');
+  await p.waitForFunction(()=>location.hash==='#flow6_1'&&document.querySelector('#flow6_1')?.offsetHeight);
+  assert.equal(await el('#notes').getAttribute('aria-checked'),'true');
+  await click('#find');
+  await el('#query').fill('冒雨送饭');
+  await click('#hits a[href="#summary6"]');
+  await p.waitForFunction(()=>location.hash==='#summary6');
   await nav('ch1');
   await nav('z1_3');
   const y=()=>el('#e1-10').evaluate(e=>e.getBoundingClientRect().top);
@@ -62,7 +89,7 @@ try{
   await el('#end3 details summary').click();
   assert(await visible('#end3 details[open]'));
   assert.deepEqual(errors,[]);
-  console.log(width,'七篇、三模式、两开关、段落定位、偏好、搜索与篇末回读通过');
+  console.log(width,'七篇、三模式、两开关、段落定位、偏好、搜索、回读与篇末总结通过');
   await p.close();
  }
 }finally{await browser.close()}

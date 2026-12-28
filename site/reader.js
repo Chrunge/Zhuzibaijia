@@ -59,8 +59,23 @@
       return '<div class="chapter'+(chosen?' chosen':'')+'"><a class="major" href="#ch'+n+'"'+
         (chosen?' aria-current="page"':'')+'><span>'+num(i)+'</span>'+b.title+icon('next')+'</a>'+
         (chosen?'<div class="subs">'+b.sections.map((s,j) => '<a href="#z'+n+'_'+(j+1)+'">'+escape(s.title)+'</a>').join('')+
-          '<a class="with-note" href="#end'+n+'">篇末回读</a></div>':'')+'</div>';
+          '<a class="with-note" href="#end'+n+'">篇末回读</a>'+
+          '<a class="with-note" href="#summary'+n+'">篇末总结</a></div>':'')+'</div>';
     }).join('');
+  }
+  function chapterSummary(book,n) {
+    const {overview,steps}=book.summary;
+    const outline=steps.map((step,i)=>{
+      const first=step.from, last=steps[i+1] ? steps[i+1].from-1 : book.sections.length;
+      const range='第'+num(first-1)+(first===last?'':'至'+num(last-1))+'节';
+      return '<li id="flow'+n+'_'+(i+1)+'"><a href="#z'+n+'_'+first+'" title="回到'+
+        escape(book.sections[first-1].title)+'">'+range+icon('next')+'</a>'+
+        '<div><h4>'+escape(step.title)+'</h4><p>'+escape(step.text)+'</p></div></li>';
+    }).join('');
+    return '<section class="chapter-summary with-note" id="summary'+n+'">'+
+      '<h2 class="kicker">篇末总结</h2><h3>《'+escape(book.title)+'》概要</h3>'+
+      '<p>'+escape(overview)+'</p><h3>逻辑梳理</h3><ol>'+outline+'</ol>'+
+      '<p class="fine">据本篇各节读记与篇末回读整理</p></section>';
   }
   function render(n) {
     chapter = n-1;
@@ -88,12 +103,12 @@
       '<blockquote><strong>掩卷一问</strong>'+escape(questions[chapter])+'</blockquote>'+
       '<details><summary>延伸阅读　'+escape(end.parallel[0])+'</summary>'+
       '<p class="original">'+escape(end.parallel[1])+'</p><p class="translation">'+escape(end.parallel[2])+'</p>'+
-      '<p>'+escape(end.parallel[3])+'</p><p>'+escape(end.related)+'</p></details></section>';
+      '<p>'+escape(end.parallel[3])+'</p><p>'+escape(end.related)+'</p></details></section>'+chapterSummary(b,n);
     const turn=(to,dir)=>'<a class="'+dir+'" href="#ch'+to+'">'+icon('next')+'<span>'+(dir==='prev'?'上一篇':'下一篇')+'　'+books[to-1].title+'</span></a>';
     $('turn').innerHTML=(n>1?turn(n-1,'prev'):'')+
       (n<7?turn(n+1,'next'):'<a href="#ch1" class="next">'+icon('next')+'回到卷首</a>');
-    anchors=all('.passage,.reflection,.ending');
-    sections=all('.section,.ending');
+    anchors=all('.passage,.reflection,.ending,.chapter-summary > h2,.chapter-summary li');
+    sections=all('.section,.ending,.chapter-summary');
     if(!narrow.matches) $('contents').scrollTop=0;
   }
   function update() {
@@ -128,12 +143,13 @@
       if(a)$('contents').scrollTop=Math.max(0,a.offsetTop-150);
     }
   }
+  const noteHash=/^#(?:end|note|summary|flow)/;
   function go() {
-    const m=location.hash.match(/^#(?:ch|end|note|z|e)([1-7])(?:[_-]\d+)?$/);
+    const m=location.hash.match(/^#(?:ch|end|note|summary|flow|z|e)([1-7])(?:[_-]\d+)?$/);
     const n=m?Number(m[1]):1;
     drawer(false);
     if(chapter!==n-1)render(n);
-    if(/^#(?:end|note)/.test(location.hash)&&!notes){notes=true;settings();}
+    if(noteHash.test(location.hash)&&!notes){notes=true;settings();}
     const target=m&&$(location.hash.slice(1));
     if(target) target.scrollIntoView({block:'start'});
     else if(location.hash!=='#reading')window.scrollTo(0,0);
@@ -149,7 +165,7 @@
   $('gloss').onclick=()=>change(()=>gloss=!gloss);
   $('notes').onclick=()=>change(()=>{
     notes=!notes;
-    if(!notes&&/^#(?:end|note)/.test(location.hash))history.replaceState(null,'','#'+selected.replace(/^end(\d+)/,'ch$1'));
+    if(!notes&&noteHash.test(location.hash))history.replaceState(null,'','#'+(selected.startsWith('z')?selected:'ch'+(chapter+1)));
   });
   $('theme').onclick=()=>change(()=>dark=!dark);
   $('menu').onclick=()=>drawer(true);
@@ -208,6 +224,8 @@
           if(s.note.includes(value))hit(s.note,'note'+(i+1)+'_'+(k+1),'本节读记','notes');
         });
         hit([b.end.title,...b.end.body,questions[i]].join(' '),'end'+(i+1),'篇末回读','notes');
+        hit(b.summary.overview,'summary'+(i+1),'篇末概要','notes');
+        b.summary.steps.forEach((step,j)=>hit(step.title+'　'+step.text,'flow'+(i+1)+'_'+(j+1),'逻辑梳理','notes'));
       });
       $('hits').innerHTML='<div class="fine">'+(links.length?'找到 '+links.length+' 处':'没有匹配的内容')+'</div>'+links.join('');
     };
