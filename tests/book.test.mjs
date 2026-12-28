@@ -10,12 +10,25 @@ test('内篇七篇按通行顺序完整收录',()=>{
   assert.equal(books.map(b=>b.title).join('、'),'逍遥游、齐物论、养生主、人间世、德充符、大宗师、应帝王');
   assert.equal(books.flatMap(b=>b.sections).length,62);
   assert.equal(essays.length,5);
-  assert.deepEqual(Array.from(books,b=>b.sections.flatMap(s=>s.rows).length),[38,65,17,63,42,74,29]);
+  assert.deepEqual(Array.from(books,b=>b.sections.flatMap(s=>s.rows).length),[38,65,17,63,41,74,29]);
+});
+test('王骀章一句同读，七处跨节引语保留原有分段',()=>{
+  const b=books[4], row=b.sections[0].rows[7];
+  assert.deepEqual(Array.from(b.mergedLines),[9]);
+  assert.match(row[0],/而犹若是，而况官天地/);
+  assert.match(row[1],/尚且做得到，何况/);
+  assert.match(row[2],/自要.*登假/);
+  const continuations=[];
+  books.forEach((book,i)=>book.sections.forEach((section,j)=>{
+    if(section.speechContinues)continuations.push([i+1,j+1]);
+    for(const [old,modern] of section.rows)for(const s of [old,modern])assert(!s.endsWith('，'));
+  }));
+  assert.deepEqual(continuations,[[2,10],[3,2],[3,3],[4,1],[4,3],[4,5],[4,7]]);
 });
 test('原文、白话、注释配对，分节和篇末读记与正文分开',()=>{
   const seen=new Set();
   for(const b of books){
-    assert(b.end.body.length===3 && b.end.title && b.end.parallel.length===4);
+    assert(b.end.body.length>0 && b.end.title && b.end.parallel.length===3 && b.end.comment);
     for(const s of b.sections){
       assert(s.rows.length&&s.title&&s.note);
       assert(!seen.has(s.note));seen.add(s.note);
@@ -26,6 +39,21 @@ test('原文、白话、注释配对，分节和篇末读记与正文分开',()=
       }
     }
   }
+});
+test('篇末随笔和五则合读与整理稿一致',()=>{
+  const source=JSON.parse(readFileSync('data/endings.json','utf8'));
+  for(const {title,end} of books){
+    const {parallel,related,...edited}=end;
+    assert.deepEqual(JSON.parse(JSON.stringify(edited)),source.chapters[title]);
+    if(end.gloss)assert(!end.comment.includes(end.gloss));
+  }
+  assert.equal(books.filter(b=>b.end.gloss).length,4);
+  assert.deepEqual(JSON.parse(JSON.stringify(essays)),source.essays);
+});
+test('62 则随文读记与各节对应',()=>{
+  const notes=JSON.parse(readFileSync('data/notes.json','utf8'));
+  assert.equal(Object.keys(notes).length,62);
+  books.forEach((book,i)=>book.sections.forEach((s,j)=>assert.equal(s.note,notes['z'+(i+1)+'_'+(j+1)])));
 });
 test('七篇总结与整理稿一致，逻辑梳理按节顺序覆盖全篇',()=>{
   const source=JSON.parse(readFileSync('data/summaries.json','utf8'));

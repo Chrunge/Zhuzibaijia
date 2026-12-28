@@ -6,30 +6,30 @@ window.createEdition = ({$,escape,icon,num,open,passage,labels}) => {
   const groups=dialogue.groups.map((g,i)=>({
     ...g, anchor:prefix+'-'+g.id,
     // The last introductory paragraph is already the reading for 15.1.
-    rows:i?g.rows:[...g.rows,[context.original,context.translation]]
+    rows:i?g.rows:[...g.rows,[context.original,context.translation,context.gloss]]
   }));
   const source=(title,url)=>'<a class="citation" target="_blank" rel="noopener noreferrer" href="'+
     escape(url)+'">'+escape(title)+icon('next')+'</a>';
-  const prompt=text=>'<div class="prompt"><strong>对读</strong><p>'+escape(text)+'</p></div>';
+  const prompt=(text,kind)=>'<div class="prompt"><strong>'+escape(kind)+'</strong><p>'+escape(text)+'</p></div>';
   const related='<a class="related" href="#chen-cai">陈蔡问对'+icon('next')+'</a>';
   function chenCai(){
     return '<aside class="lesson with-note" id="r15-1"><div id="chen-cai">'+
-      '<div class="lesson-head"><span>课后扩展</span>'+source(dialogue.source,dialogue.url)+'</div>'+
+      '<div class="lesson-head"><span>延伸阅读</span>'+source(dialogue.source,dialogue.url)+'</div>'+
       '<h3>'+escape(dialogue.title)+'</h3><div class="voices">'+groups.map(g=>
         '<a href="#'+g.anchor+'">'+escape(g.title)+'</a>').join('')+'</div>'+
       groups.map((g,i)=>'<section class="exchange" id="'+g.anchor+'"><h4>'+escape(g.title)+
         (g.sub?'<span>'+escape(g.sub)+'</span>':'')+'</h4>'+labels+
         g.rows.map((row,j)=>passage(row,g.anchor+'-'+(j+1))).join('')+
-        (i===0?prompt(context.question):'')+'</section>').join('')+
-      prompt(dialogue.reflection)+
+        (i===0?prompt(context.question,context.kind):'')+'</section>').join('')+
+      prompt(dialogue.reflection,'合读')+
       '<div class="fine">据《孔子家语》卷五《在厄第二十》节录，略去夹注。“陈蔡问对”为本页所加小标题。</div>'+
       '<div class="voices"><a href="#s15-1">卫灵公 15.1　君子固穷</a><a href="#s11-2">先进 11.2　从我于陈蔡者</a></div></div></aside>';
   }
   function extra({lesson:l},n,j){
     if(n===15&&j===1)return chenCai();
     const id='r'+n+'-'+j;
-    return '<aside class="lesson with-note" id="'+id+'"><div class="lesson-head"><span>课后选读</span>'+
-      source(l.title,l.url)+'</div>'+passage([l.original,l.translation],id+'-text')+prompt(l.question)+
+    return '<aside class="lesson with-note" id="'+id+'"><div class="lesson-head"><span>延伸阅读</span>'+
+      source(l.title,l.url)+'</div>'+passage([l.original,l.translation,l.gloss],id+'-text')+prompt(l.question,l.kind)+
       (n===11&&j===2?related:'')+'</aside>';
   }
   const catalog={
@@ -60,16 +60,17 @@ window.createEdition = ({$,escape,icon,num,open,passage,labels}) => {
     $('panel').close();
   });
   function searchSection(hit,{lesson:l},n,j){
-    const label='课后选读　'+n+'.'+j;
+    const label='延伸阅读　'+n+'.'+j;
     if(n===15&&j===1)return;
     const id='r'+n+'-'+j;
     hit(l.title+'　'+l.question,id,label,'notes');
+    if(l.gloss)hit(l.gloss,id,label+' 注释','gloss');
     hit(l.original,id,label+' 原文','original');
     hit(l.translation,id,label+' 白话','translation');
   }
   function searchEnd(hit){
     hit(dialogue.title+'　'+dialogue.source+' '+dialogue.reflection,'chen-cai','卫灵公 15.1　陈蔡问对','notes');
-    hit(context.question,'r15-1','卫灵公 15.1　对读','notes');
+    hit(context.question,'r15-1','卫灵公 15.1　延伸阅读','notes');
     for(const g of groups){
       const title='陈蔡问对　'+g.title;
       hit(g.title+'　'+(g.sub||''),g.anchor,title,'notes');

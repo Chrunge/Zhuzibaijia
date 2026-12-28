@@ -16,8 +16,15 @@ try{
   const fits=()=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
   await p.goto(root,{timeout:45000});
   await p.evaluate(()=>document.fonts.ready);
+  assert.equal(await el('#r1-2 .prompt strong').textContent(),'对照');
+  assert.equal(await el('#r1-1 .prompt strong').textContent(),'想一想');
+  assert(await p.evaluate(()=>['.original','.translation'].every(selector=>{
+    const size=parent=>getComputedStyle(document.querySelector(parent+' '+selector)).fontSize;
+    return size('#e1-1')===size('#r1-1');
+  })));
   const chapters=await p.evaluate(()=>window.LUNYU.books.map(b=>[b.sections.length,b.sections.flatMap(s=>s.rows).length]));
   assert.equal(chapters.length,20);
+  let glosses=0;
   for(const [i,[count,lines]] of chapters.entries()){
     const n=i+1;
     if(i){await menu();await click('a.major[href="#c'+n+'"]');}
@@ -25,8 +32,10 @@ try{
     assert.equal(await el('.section').count(),count);
     assert.equal(await el('.section > .passage').count(),lines);
     assert.equal(await el('.lesson').count(),count);
+    glosses+=await el('.lesson > .passage .annotation,#chen-cai-kun-3 .annotation').count();
     assert(await fits(),'overflow '+width+' ch'+n);
   }
+  assert.equal(glosses,104);
   await menu();await click('.shortcuts a');
   await el('#chen-cai').waitFor();
   assert.equal(await el('#chen-cai .passage').count(),12);
@@ -55,6 +64,16 @@ try{
   await click('#hits a[href="#chen-cai-yanhui-3"]');
   await el('#chen-cai-yanhui-3').waitFor();
   assert.equal(await el('#notes').getAttribute('aria-checked'),'true');
+  await click('#gloss');
+  assert(await shown('#chen-cai-kun-3 .annotation'));
+  assert(!(await el('#chen-cai-kun .prompt').textContent()).includes('藜（lí）'));
+  await click('#notes');await click('#gloss');
+  await click('#find');await el('#query').fill('醉舞摇晃');
+  await click('#hits a[href="#r9-16"][data-show="gloss"]');
+  await el('#r9-16 .annotation').waitFor();
+  assert((await el('#r9-16 .prompt p').textContent()).startsWith('把诗里的醉客'));
+  await click('#gloss');
+  assert(!await shown('#r9-16 .annotation')&&await shown('#r9-16 .prompt'));
   await click('#gloss');
   await menu();await click('.shortcuts button');
   assert.equal(await el('.ly-books a').count(),20);

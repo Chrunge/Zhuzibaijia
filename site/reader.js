@@ -8,13 +8,28 @@
   const pad = i => String(i).padStart(2, '0');
   const panel=$('panel');
   const labels='<div class="labels"><span>原文</span><span>白话译文</span></div>';
+  const annotation=comment=>comment?'<div class="annotation"><span>注</span><p>'+escape(comment)+'</p></div>':'';
   function passage([old,modern,comment],id) {
     return '<div class="passage" id="'+id+'"><div class="pair">'+
       '<p class="original">'+escape(old)+'</p><p class="translation">'+escape(modern)+'</p></div>'+
-      (comment?'<div class="annotation"><span>注</span><p>'+escape(comment)+'</p></div>':'')+'</div>';
+      annotation(comment)+'</div>';
   }
-  const edition=window.createEdition({$,escape,icon,num,open,passage,labels});
+  const edition=window.createEdition({$,escape,icon,num,open,passage,annotation,labels});
   const {books,store,prefix,sectionId,noteHash}=edition;
+  // Share the original source numbering between navigation, rendering and search.
+  const passageAliases=new Map();
+  const sourceLines=books.map(({sections,mergedLines=[]},i)=>{
+    const lines=[];
+    let number=0;
+    for(const s of sections)for(const row of s.rows){
+      lines.push(++number);
+      while(mergedLines.includes(number+1)){
+        passageAliases.set('e'+(i+1)+'-'+(number+1),'e'+(i+1)+'-'+lines.at(-1));
+        number++;
+      }
+    }
+    return lines;
+  });
   let pref = {};
   try { pref = JSON.parse(localStorage.getItem(store)) || {}; } catch {}
   let mode = ['original','translation','paired'].includes(pref.mode) ? pref.mode : 'paired';
@@ -40,7 +55,7 @@
     $('theme').setAttribute('aria-label', $('theme').title = dark?'日间阅读':'夜间阅读');
     try { localStorage.setItem(store, JSON.stringify({mode,gloss,notes,size,dark})); } catch {}
   }
-  const headingOffset = () => $('topbar').offsetHeight + $('controls').offsetHeight + 12;
+  const headingOffset = () => $('topbar').offsetHeight + (controls.classList.contains('tucked') ? 0 : controls.offsetHeight) + 12;
   function change(fn) {
     const offset = headingOffset();
     const ref = anchors.find(a => a.offsetHeight && a.getBoundingClientRect().bottom > offset);
@@ -76,7 +91,7 @@
     let line=0;
     $('text').innerHTML=b.sections.map((s,i)=>{
       const j=i+1;
-      const rows=s.rows.map(row=>passage(row,'e'+n+'-'+(++line))).join('');
+      const rows=s.rows.map(row=>passage(row,'e'+n+'-'+sourceLines[chapter][line++])).join('');
       return '<section class="section" id="'+sectionId(n,j)+'"><h2><small>'+
         (edition.numbered?n+'.'+j:num(i))+'</small>'+escape(s.title)+'</h2>'+
         labels+rows+edition.extra(s,n,j)+'</section>';
@@ -121,13 +136,47 @@
       if(a)$('contents').scrollTop=Math.max(0,a.offsetTop-150);
     }
   }
+  // Respond only to reading gestures. Anchor jumps and reflow must keep the toolbar available.
+  const phone = matchMedia('(max-width: 690px)');
+  const controls = $('controls');
+  let gestureUntil = 0, lastY = 0;
+  function revealControls() {
+    controls.classList.remove('tucked');
+    gestureUntil = 0;
+  }
+  function startGesture() {
+    if(!phone.matches || panel.open || document.body.classList.contains('drawer'))return;
+    gestureUntil = performance.now() + 450;
+  }
+  function trackControls() {
+    if(!phone.matches)return;
+    if(scrollY <= $('cover').offsetHeight || !$('sizes').hidden) {
+      controls.classList.remove('tucked');
+      lastY = scrollY;
+    } else if(performance.now() > gestureUntil) {
+      lastY = scrollY;
+    } else if(Math.abs(scrollY-lastY) >= 18) {
+      controls.classList.toggle('tucked', scrollY > lastY);
+      lastY = scrollY;
+    }
+  }
+  addEventListener('wheel',startGesture,{passive:true});
+  addEventListener('touchmove',startGesture,{passive:true});
+  controls.addEventListener('focusin',revealControls);
+  phone.addEventListener('change',revealControls);
   function go() {
+    revealControls();
     const hash=location.hash;
     const route=edition.chapterNumber(hash), n=route||1;
     drawer(false);
     if(chapter!==n-1)render(n);
     if(noteHash.test(hash)&&!notes){notes=true;settings();}
-    const target=route&&$(hash.slice(1));
+    const id=hash.slice(1);
+    const target=route&&$(passageAliases.get(id)||id);
+    if(target){
+      const fold=target.closest('details');
+      if(fold)fold.open=true;
+    }
     if(target)target.scrollIntoView({block:'start'});
     else if(hash!=='#reading')window.scrollTo(0,0);
     schedule();
@@ -191,8 +240,8 @@
           const label=edition.numbered?(i+1)+'.'+(k+1):'第'+num(k)+'节';
           hit((edition.numbered?label+'　':'')+s.title,anchor,label);
           s.rows.forEach(row=>{
-            r++;
-            row.forEach((v,col)=>hit(v,'e'+(i+1)+'-'+r,['原文','译文','注释'][col]+'　'+(edition.numbered?label:pad(r)),['original','translation','gloss'][col]));
+            const line=sourceLines[i][r++];
+            row.forEach((v,col)=>hit(v,'e'+(i+1)+'-'+line,['原文','译文','注释'][col]+'　'+(edition.numbered?label:pad(line)),['original','translation','gloss'][col]));
           });
           edition.searchSection(hit,s,i+1,k+1);
         });
@@ -223,7 +272,7 @@
     }
     if(e.key==='/'&&!e.altKey&&!e.metaKey&&!e.ctrlKey){e.preventDefault();find();}
   });
-  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('scroll',()=>{trackControls();schedule();},{passive:true});
   addEventListener('resize',schedule);
   settings();
   go();

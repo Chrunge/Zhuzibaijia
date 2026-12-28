@@ -11,7 +11,7 @@
 .side-title{margin-bottom:7px}
 .section h2 small{font-size:16px;width:auto;min-width:3em;padding-inline:.36em}
 .lesson,#chen-cai,.exchange{scroll-margin-top:calc(var(--header) + var(--bar) + 12px)}
-.lesson{margin-top:29px;padding:19px clamp(18px,2vw,30px) 21px;background:var(--tint);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;font:calc(var(--size)*.87)/1.95 var(--serif);color:var(--body)}
+.lesson{margin-top:29px;padding-top:18px;border-top:1px solid var(--line);font:var(--size)/2 var(--serif)}
 .lesson-head,.citation,.related,.voices,.voices a{display:flex;align-items:center;gap:8px}
 .lesson-head{justify-content:space-between;flex-wrap:wrap;margin-bottom:12px;color:var(--accent);font-size:max(.9em,15px)}
 .lesson-head>span{font-weight:700;letter-spacing:.09em}
@@ -20,10 +20,7 @@
 .citation svg,.related svg{width:.93em;height:.93em}
 .citation svg{transform:rotate(-45deg)}
 .lesson a:hover,.catalog a:hover{text-decoration:underline;text-underline-offset:4px}
-.lesson .pair{font-size:1em;line-height:1.95;letter-spacing:.02em}
-.lesson .pair:before,.lesson .passage+.passage{border-color:var(--line)}
-.lesson .pair .translation{line-height:2.05}
-.prompt{display:flex;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--body);font-size:max(.92em,15px)}
+.prompt{display:flex;gap:14px;margin:18px auto 0;max-width:36em;color:var(--body);font-size:max(.9em,15px)}
 .prompt strong{color:var(--accent);flex:none}
 .related{font-size:16px;margin-top:12px;justify-content:flex-end}
 #chen-cai h3{font-size:1.65em;letter-spacing:.08em;color:var(--ink);margin-bottom:9px}
@@ -32,7 +29,6 @@
 .exchange{margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
 .exchange h4{color:var(--ink);font-size:1.22em;line-height:1.6}
 .exchange h4 span{display:inline-block;font-size:.78em;font-weight:400;color:var(--accent);margin-left:1em}
-.exchange .annotation{background:var(--page)}
 .exchange .labels{margin-top:12px}
 .exchange .passage+.passage{margin-top:15px;padding-top:15px}
 body:not([data-mode=paired]) .exchange h4{margin-bottom:12px}
@@ -64,11 +60,10 @@ body:not([data-mode=paired]) .exchange h4{margin-bottom:12px}
  .shortcuts{top:-16px}
 }
 @media(max-width:690px){
- .lesson{padding:14px;margin-top:21px}
+ .lesson{padding-top:14px;margin-top:21px;font-size:calc(var(--size)*.94)}
  .lesson-head{gap:0 15px}
- .prompt{gap:9px}
- .lesson .pair{line-height:1.9}
- .lesson .translation:before{content:"白话"}
+ .prompt{display:block}
+ .prompt strong{float:left;margin-right:.75em}
  .exchange h4 span{display:block;margin:5px 0 10px}
  .catalog .tabs button,.catalog .subtoc a,.catalog .bklist a{padding:5px 9px}
  .ly-books{column-gap:9px;font-size:16px}

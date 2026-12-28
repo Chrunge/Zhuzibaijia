@@ -17,17 +17,27 @@ try{
   const visible=s=>el(s).first().isVisible();
   await p.goto(root,{timeout:35000});
   await p.evaluate(()=>document.fonts.ready);
+  if(width<=690){
+    await p.mouse.move(width/2,650);
+    await p.mouse.wheel(0,430);
+    await p.waitForFunction(()=>document.querySelector('#controls').getBoundingClientRect().bottom<=document.querySelector('#topbar').offsetHeight+1);
+    await p.mouse.wheel(0,-100);
+    await p.waitForFunction(()=>document.querySelector('#controls').getBoundingClientRect().top>=document.querySelector('#topbar').offsetHeight-1);
+    await p.evaluate(()=>scrollTo(0,0));
+  }
   async function nav(id){
     if(width<=850)await click('#menu');
     await click('nav a[href="#'+id+'"]');
     await p.waitForFunction(id=>location.hash==='#'+id&&(!id.startsWith('ch')||document.querySelector('.chosen a').hash==='#'+id),id);
   }
-  for(const [i,count] of [38,65,17,63,42,74,29].entries()){
+  for(const [i,count] of [38,65,17,63,41,74,29].entries()){
     if(i)await nav('ch'+(i+1));
     assert.equal(await el('.passage').count(),count);
     assert.equal(await el('.section').count(),await el('.section > .reflection:last-child').count());
     assert.equal(await el('.ending').count(),1);
+    assert(await el('.ending').evaluate(e=>e.offsetWidth<=parseFloat(getComputedStyle(e).fontSize)*36+1));
     const n=i+1;
+    assert(!await visible('.chapter-summary ol'));
     await nav('summary'+n);
     await el('nav a[href="#summary'+n+'"][aria-current="location"]').waitFor({state:'attached'});
     assert(await visible('#text > .ending + .chapter-summary'));
@@ -78,6 +88,7 @@ try{
   await click('#hits a[href="#links4"]');
   await el('#links4').waitFor();
   await nav('ch7');
+  await click('#summary7 > summary');
   await click('#flow7_2 a');
   await p.waitForFunction(()=>location.hash==='#z7_3');
   await nav('summary7');
@@ -85,7 +96,7 @@ try{
   assert(!await visible('.chapter-summary')&&!await visible('nav a[href="#summary7"]'));
   assert(!new URL(p.url()).hash.startsWith('#summary'));
   await click('#find');
-  await el('#query').fill('天与人的界线');
+  await el('#query').fill('这条分界');
   await click('#hits a[href="#flow6_1"]');
   await p.waitForFunction(()=>location.hash==='#flow6_1'&&document.querySelector('#flow6_1')?.offsetHeight);
   assert.equal(await el('#notes').getAttribute('aria-checked'),'true');
@@ -117,11 +128,31 @@ try{
   await click('#essays');
   assert.equal(await el('#panel details').count(),5);
   await p.keyboard.press('Escape');
+  await nav('ch3');
+  assert.equal(await el('details.reflection:not([open])').count(),2);
+  await p.evaluate(()=>location.hash='note3_2');
+  await el('#note3_2[open] p').waitFor();
+  assert(!await visible('#note3_3 p'));
+  await p.evaluate(()=>location.hash='e5-9');
+  await p.waitForFunction(()=>document.querySelector('#e5-8')?.getBoundingClientRect().top<innerHeight);
+  assert((await el('#e5-8 .original').textContent()).includes('而犹若是，而况'));
+  assert((await el('#e5-19 .original').textContent()).includes('请讲以所闻'));
+  await click('#find');await el('#query').fill('而犹若是，而况');
+  await click('#hits a[href="#e5-8"]');
+  await p.waitForFunction(()=>location.hash==='#e5-8');
+  await nav('ch3');
   await nav('end3');
   await el('#end3 details summary').click();
   assert(await visible('#end3 details[open]'));
+  assert(await visible('#parallel3 .annotation'));
+  await click('#gloss');
+  assert(!await visible('#parallel3 .annotation') && await visible('#parallel3 .comment'));
+  await el('#end3 details summary').click();
+  await click('#find');await el('#query').fill('末句按孔子自谦');
+  await click('#hits a[href="#parallel3"]');
+  await el('#parallel3 .annotation').waitFor();
   assert.deepEqual(errors,[]);
-  console.log(width,'七篇、三模式、两开关、段落定位、偏好、搜索、回读、篇章联系与卷末总览通过');
+  console.log(width,'七篇、三模式、两开关、段落定位、偏好、搜索、延伸阅读、篇章联系与卷末总览通过');
   await p.close();
  }
 }finally{await browser.close()}

@@ -21,6 +21,21 @@ test('论语二十篇、501 章、541 组对读及每章选读',()=>{
     for(const row of rows)assert(row.length===3&&row.every(s=>s.trim()&&!s.includes('�')));
   }
 });
+test('选读字词注与提问分开，双注完整，叙述中的人名注音保留',()=>{
+  const lessons=books.flatMap(b=>b.sections.map(s=>s.lesson));
+  const annotated=lessons.filter(l=>l.gloss);
+  assert.equal(annotated.length,104);
+  assert.equal(annotated.filter(l=>l.gloss.split('。').length===3).length,12);
+  assert(annotated.every(l=>l.gloss.endsWith('。')&&!l.question.includes(l.gloss)));
+  const get=(n,j)=>books[n-1].sections[j-1].lesson;
+  assert.equal(get(4,9).gloss,'折阅，亏本。');
+  assert.equal(get(9,13).gloss,'缜（zhěn），细密。栗，坚实。');
+  assert.equal(get(9,16).gloss,'呶（náo），喧嚷。僛僛（qī qī），醉舞摇晃的样子。');
+  assert(get(15,1).question.startsWith('《家语》'));
+  assert.equal(get(15,1).gloss,'藜（lí），一种可食的野菜。');
+  assert(get(17,5).question.includes('公山不狃（niǔ）'));
+  assert(!get(17,5).gloss);
+});
 test('六类附录和所有索引指向对应的原文或扩展',()=>{
   assert.deepEqual(Object.keys(indexes),['guide','books','people','topics','sounds','about']);
   const targets=new Set();

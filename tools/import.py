@@ -6,11 +6,14 @@ import re
 import sys
 from lxml import html as H
 from pypdf import PdfReader
+from corrections import correct_zhuangzi
 
 html,pdf=map(Path,sys.argv[1:])
 root=Path(__file__).resolve().parents[1]
 out=root/'site'
 out.mkdir(exist_ok=True)
+endings=json.loads((root/'data/endings.json').read_text('utf8'))
+notes=json.loads((root/'data/notes.json').read_text('utf8'))
 summaries=json.loads((root/'data/summaries.json').read_text('utf8'))
 s=html.read_text('utf8')
 doc=H.fromstring(s)
@@ -46,24 +49,25 @@ for n,chapter in enumerate(cls(doc,'chap'),1):
    no=len([r for sect in book['sections'] for r in sect['rows']])+len(rows)+1
    assert p.get('id')==f'e{n}-{no}'
    rows.append(actual[P.index(p)])
-  book['sections'].append({'title':title,'rows':rows,'note':txt(cls(item,'note')[0].find('p'))})
+  book['sections'].append({'title':title,'rows':rows,'note':notes.pop(f"z{n}_{len(book['sections'])+1}")})
  end=cls(chapter,'end')[0]
- book['end']={'title':txt(end.find('h3')),'body':[txt(c) for c in cls(end,'thought')],
-  'parallel':[txt(end.find('h4')),*(txt(cls(end,k)[0].find('p')) for k in ['original','literal','note'])],
+ book['end']={**endings['chapters'].pop(book['title']),
+  'parallel':[txt(end.find('h4')),*(txt(cls(end,k)[0].find('p')) for k in ['original','literal'])],
   'related':txt(cls(end,'introline')[0])}
  book['summary']=summaries.pop(book['title'])
  starts=[step['from'] for step in book['summary']['steps']]
  assert starts[0]==1 and starts==sorted(set(starts)) and starts[-1]<=len(book['sections']),book['title']
  books.append(book)
-assert not summaries
-# Retain the reflective prose without reprinting the extracts from the seven chapters.
-essays=[{'title':txt(e.find('h2')),'parts':[[c.tag,txt(c)] for c in e if c.tag in ['p','h4']]} for e in cls(doc,'finish')]
+assert not summaries and not notes and not endings['chapters']
+essays=endings['essays']
+assert len(essays)==5 and all(tag in ('p','h4') for e in essays for tag,_ in e['parts'])
 assert len(books)==7 and sum(len(b['sections']) for b in books)==62
 assert sum(len(s['rows']) for b in books for s in b['sections'])==328
 overview=json.loads((root/'data/overview.json').read_text('utf8'))
 assert list(overview['chapters'])==[b['title'] for b in books]
 assert all(b['summary']['connections'] for b in books)
 assert all(ref['id'] in {p.get('id') for p in P} for ref in overview['passages'])
+correct_zhuangzi(books)
 payload={'books':books,'essays':essays,'overview':overview}
 (out/'book.js').write_text('window.ZHUANGZI = '+json.dumps(payload,ensure_ascii=False,indent=2)+';\n',encoding='utf8',newline='\n')
 font=base64.b64decode(re.search(r'data:font/woff;base64,([A-Za-z0-9+/=]+)',s)[1])
@@ -72,4 +76,4 @@ assert font[:4]==b'wOFF'
 license=s.rsplit('<!--',1)[-1].split('-->',1)[0].strip()
 assert 'SIL OPEN FONT LICENSE' in license
 (out/'OFL.txt').write_text('\n'.join(line.rstrip() for line in license.splitlines())+'\n',encoding='utf8',newline='\n')
-print('HTML 与 PDF 的 328 组原文、白话和注释逐项一致，共 62 节、7 篇。')
+print('HTML 与 PDF 的 328 组底本逐项一致，已应用阅读版校订，共 62 节、7 篇。')
