@@ -5,7 +5,7 @@ import {runInNewContext,Script} from 'node:vm';
 const read=f=>readFileSync('site/'+f,'utf8');
 const ctx={window:{}};
 runInNewContext(read('book.js'),ctx);
-const {books,essays}=ctx.window.ZHUANGZI;
+const {books,essays,overview}=ctx.window.ZHUANGZI;
 test('内篇七篇按通行顺序完整收录',()=>{
   assert.equal(books.map(b=>b.title).join('、'),'逍遥游、齐物论、养生主、人间世、德充符、大宗师、应帝王');
   assert.equal(books.flatMap(b=>b.sections).length,62);
@@ -41,6 +41,26 @@ test('七篇总结与整理稿一致，逻辑梳理按节顺序覆盖全篇',()=
       assert(!sections.some(s=>s.note===step.text||s.rows.some(row=>row.includes(step.text))));
       previous=step.from;
     }
+  }
+});
+test('篇章联系可回读相邻篇，卷末总览与整理稿和段落相符',()=>{
+  const source=JSON.parse(readFileSync('data/overview.json','utf8'));
+  assert.deepEqual(JSON.parse(JSON.stringify(overview)),source);
+  const titles=Array.from(books,b=>b.title);
+  assert.deepEqual(Object.keys(overview.chapters),titles);
+  books.forEach(({title,summary},i)=>{
+    const {theme,text}=overview.chapters[title];
+    assert(theme.trim()&&text.trim());
+    const refs=Array.from(summary.connections.join('').matchAll(/《([^《》]+)》/g),m=>m[1]);
+    assert(refs.every(name=>titles.includes(name)));
+    for(const near of [titles[i-1],titles[i+1]].filter(Boolean))assert(refs.includes(near),title+' → '+near);
+    if(i===6)assert(titles.slice(0,6).every(name=>refs.includes(name)));
+  });
+  assert.equal(overview.passages.length,2);
+  for(const [i,{id}] of overview.passages.entries()){
+    const [,chapter,line]=id.match(/^e([1-7])-(\d+)$/);
+    const [original]=books[chapter-1].sections.flatMap(s=>s.rows)[line-1];
+    assert(original.includes(['裹饭而往','日凿一窍'][i]));
   }
 });
 test('离线入口只引用相邻资源，读者脚本可解析',()=>{

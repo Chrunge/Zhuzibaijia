@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const {books, essays} = window.ZHUANGZI;
+  const {books, essays, overview} = window.ZHUANGZI;
   const $ = id => document.getElementById(id);
   const all = s => [...document.querySelectorAll(s)];
   const escape = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -61,7 +61,29 @@
         (chosen?'<div class="subs">'+b.sections.map((s,j) => '<a href="#z'+n+'_'+(j+1)+'">'+escape(s.title)+'</a>').join('')+
           '<a class="with-note" href="#end'+n+'">篇末回读</a>'+
           '<a class="with-note" href="#summary'+n+'">篇末总结</a></div>':'')+'</div>';
+    }).join('')+'<a class="book-link with-note" href="#overview">'+icon('book')+'卷末总览</a>';
+  }
+  function linkedChapters(text,n) {
+    return escape(text).replace(/《([^《》]+)》/g,(label,title)=>{
+      const other=books.findIndex(b=>b.title===title)+1;
+      return other && other!==n ? '<a href="#summary'+other+'">'+label+'</a>' : label;
+    });
+  }
+  function volumeSummary() {
+    const outline=books.map(({title},i)=>{
+      const {theme,text}=overview.chapters[title];
+      return '<li id="overview-'+(i+1)+'"><h3><a href="#summary'+(i+1)+'">'+
+        '<small>'+num(i)+'</small>'+escape(title)+icon('next')+'</a></h3>'+
+        '<div><h4>'+escape(theme)+'</h4><p>'+escape(text)+'</p></div></li>';
     }).join('');
+    return '<section id="overview" class="with-note">'+
+      '<div class="kicker">卷末总览</div><h2>'+escape(overview.title)+'</h2>'+
+      '<p>'+linkedChapters(overview.lead)+'</p><ol>'+outline+'</ol>'+
+      '<div id="overview-end"><h3>'+escape(overview.closing)+'</h3>'+
+      overview.paragraphs.map(p=>'<p>'+escape(p)+'</p>').join('')+
+      '<div class="references">'+overview.passages.map(({id,label})=>
+        '<a href="#'+escape(id)+'">'+escape(label)+icon('next')+'</a>').join('')+'</div></div>'+
+      '<button id="readEssays">'+icon('leaf')+'卷末合读　五则随笔'+icon('next')+'</button></section>';
   }
   function chapterSummary(book,n) {
     const {overview,steps}=book.summary;
@@ -74,8 +96,10 @@
     }).join('');
     return '<section class="chapter-summary with-note" id="summary'+n+'">'+
       '<h2 class="kicker">篇末总结</h2><h3>《'+escape(book.title)+'》概要</h3>'+
-      '<p>'+escape(overview)+'</p><h3>逻辑梳理</h3><ol>'+outline+'</ol>'+
-      '<p class="fine">据本篇各节读记与篇末回读整理</p></section>';
+      '<p>'+escape(overview)+'</p><h3>全篇思想脉络</h3><ol>'+outline+'</ol>'+
+      '<div class="connections" id="links'+n+'"><h3>篇章之间</h3>'+
+      book.summary.connections.map(p=>'<p>'+linkedChapters(p,n)+'</p>').join('')+'</div>'+
+      '<p class="fine">据我与 dot 的《庄子》共读笔记整理</p></section>';
   }
   function render(n) {
     chapter = n-1;
@@ -103,12 +127,13 @@
       '<blockquote><strong>掩卷一问</strong>'+escape(questions[chapter])+'</blockquote>'+
       '<details><summary>延伸阅读　'+escape(end.parallel[0])+'</summary>'+
       '<p class="original">'+escape(end.parallel[1])+'</p><p class="translation">'+escape(end.parallel[2])+'</p>'+
-      '<p>'+escape(end.parallel[3])+'</p><p>'+escape(end.related)+'</p></details></section>'+chapterSummary(b,n);
+      '<p>'+escape(end.parallel[3])+'</p><p>'+escape(end.related)+'</p></details></section>'+chapterSummary(b,n)+(n===books.length?volumeSummary():'');
+    if($('readEssays'))$('readEssays').onclick=showEssays;
     const turn=(to,dir)=>'<a class="'+dir+'" href="#ch'+to+'">'+icon('next')+'<span>'+(dir==='prev'?'上一篇':'下一篇')+'　'+books[to-1].title+'</span></a>';
     $('turn').innerHTML=(n>1?turn(n-1,'prev'):'')+
       (n<7?turn(n+1,'next'):'<a href="#ch1" class="next">'+icon('next')+'回到卷首</a>');
-    anchors=all('.passage,.reflection,.ending,.chapter-summary > h2,.chapter-summary li');
-    sections=all('.section,.ending,.chapter-summary');
+    anchors=all('.passage,.reflection,.ending,.chapter-summary > h2,.chapter-summary li,.connections,#overview h2,#overview li,#overview-end');
+    sections=all('.section,.ending,.chapter-summary,#overview');
     if(!narrow.matches) $('contents').scrollTop=0;
   }
   function update() {
@@ -118,7 +143,7 @@
     for(const s of sections)if(s.offsetHeight&&s.getBoundingClientRect().top<=y)current=s;
     if(selected!==current.id){
       selected=current.id;
-      for (const a of all('.subs a')) {
+      for (const a of all('.subs a, .book-link')) {
         if(a.hash==='#'+selected) {
           a.setAttribute('aria-current','location');
           const r=a.getBoundingClientRect(), box=$('contents').getBoundingClientRect();
@@ -139,18 +164,19 @@
     $('reading').inert=$('topbar').inert=open;
     if(open){
       $('closeMenu').focus();
-      const a=document.querySelector('.subs [aria-current]');
+      const a=document.querySelector('#chapters [aria-current="location"]');
       if(a)$('contents').scrollTop=Math.max(0,a.offsetTop-150);
     }
   }
-  const noteHash=/^#(?:end|note|summary|flow)/;
+  const noteHash=/^#(?:end|note|summary|flow|links|overview)/;
   function go() {
-    const m=location.hash.match(/^#(?:ch|end|note|summary|flow|z|e)([1-7])(?:[_-]\d+)?$/);
-    const n=m?Number(m[1]):1;
+    const m=location.hash.match(/^#(?:ch|end|note|summary|flow|links|z|e)([1-7])(?:[_-]\d+)?$/);
+    const atEnd=/^#overview(?:-[1-7]|-end)?$/.test(location.hash);
+    const n=atEnd?books.length:m?Number(m[1]):1;
     drawer(false);
     if(chapter!==n-1)render(n);
     if(noteHash.test(location.hash)&&!notes){notes=true;settings();}
-    const target=m&&$(location.hash.slice(1));
+    const target=(m||atEnd)&&$(location.hash.slice(1));
     if(target) target.scrollIntoView({block:'start'});
     else if(location.hash!=='#reading')window.scrollTo(0,0);
     schedule();
@@ -188,12 +214,16 @@
   }
   $('close').onclick=()=>panel.close();
   panel.onclick=e=>{if(e.target===panel)panel.close();};
-  $('essays').onclick=()=>open('卷末合读',essays.map((a,i)=>
+  function showEssays(){
+    open('卷末合读',essays.map((a,i)=>
     '<details '+(i?'':'open')+'><summary>'+num(i)+'　'+escape(a.title)+'</summary>'+
       a.parts.map(([tag,p])=>'<'+tag+'>'+escape(p)+'</'+tag+'>').join('')+'</details>').join(''));
+  }
+  $('essays').onclick=showEssays;
   $('sources').onclick=()=>open('参校书目',
     '<p>《庄子》内篇七篇，依通行篇次排为六十二节，共三百二十八组原文、白话与随文注释。分节和小标题为便于阅读所加。</p>'+
-    '<h3>底本与读记</h3><p>《庄子内篇七篇·原文白话对照与注释》<br>《庄子》内篇读书笔记·全文对读</p>'+
+    '<h3>底本与读记</h3><p>《庄子内篇七篇·原文白话对照与注释》<br>《庄子》内篇读书笔记·全文对读<br>《庄子内篇读书笔记全汇编》</p>'+
+    '<p>篇末总结与卷末总览根据我和 dot 共读内篇时的讨论整理。</p>'+
     '<h3>主要参校书目</h3><p>郭象注、成玄英疏《南华真经注疏》<br>郭庆藩《庄子集释》<br>王先谦《庄子集解》<br>陆西星《南华真经副墨》</p>'+
     '<p>字音与释义参看《汉典》《重编国语辞典修订本》。古字、通假字依语境保留，标点及分段随底本。</p>'+
     '<p class="fine">正文字体　<a href="OFL.txt">Noto Serif CJK SC · SIL OFL</a></p>');
@@ -205,15 +235,16 @@
       const value=q.value.trim();
       if(!value){$('hits').replaceChildren();return;}
       const links=[];
+      const addHit=(str,id,label,need='')=>{
+        const j=str.indexOf(value);
+        if(j<0)return;
+        const from=Math.max(0,j-14),to=j+value.length;
+        links.push('<a href="#'+id+'" data-show="'+need+'"><small>'+escape(label)+'</small>'+
+          (from?'…':'')+escape(str.slice(from,j))+'<mark>'+escape(value)+'</mark>'+escape(str.slice(to,to+28))+(to+28<str.length?'…':'')+'</a>');
+      };
       books.forEach((b,i)=>{
         let r=0;
-        const hit=(str,id,label,need='')=>{
-          const j=str.indexOf(value);
-          if(j<0)return;
-          const from=Math.max(0,j-14),to=j+value.length;
-          links.push('<a href="#'+id+'" data-show="'+need+'"><small>'+b.title+'　·　'+label+'</small>'+
-            (from?'…':'')+escape(str.slice(from,j))+'<mark>'+escape(value)+'</mark>'+escape(str.slice(to,to+28))+(to+28<str.length?'…':'')+'</a>');
-        };
+        const hit=(str,id,label,need)=>addHit(str,id,b.title+'　·　'+label,need);
         b.sections.forEach((s,k)=>{
           const anchor='z'+(i+1)+'_'+(k+1);
           hit(s.title,anchor,'第'+num(k)+'节');
@@ -225,8 +256,13 @@
         });
         hit([b.end.title,...b.end.body,questions[i]].join(' '),'end'+(i+1),'篇末回读','notes');
         hit(b.summary.overview,'summary'+(i+1),'篇末概要','notes');
-        b.summary.steps.forEach((step,j)=>hit(step.title+'　'+step.text,'flow'+(i+1)+'_'+(j+1),'逻辑梳理','notes'));
+        b.summary.steps.forEach((step,j)=>hit(step.title+'　'+step.text,'flow'+(i+1)+'_'+(j+1),'全篇思想脉络','notes'));
+        hit(b.summary.connections.join(' '),'links'+(i+1),'篇章之间','notes');
+        const entry=overview.chapters[b.title];
+        hit(entry.theme+'　'+entry.text,'overview-'+(i+1),'卷末总览','notes');
       });
+      addHit(overview.title+'　'+overview.lead,'overview','卷末总览','notes');
+      addHit([overview.closing,...overview.paragraphs].join(' '),'overview-end','卷末总览','notes');
       $('hits').innerHTML='<div class="fine">'+(links.length?'找到 '+links.length+' 处':'没有匹配的内容')+'</div>'+links.join('');
     };
     $('hits').onclick=e=>{

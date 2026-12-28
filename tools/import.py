@@ -60,7 +60,11 @@ assert not summaries
 essays=[{'title':txt(e.find('h2')),'parts':[[c.tag,txt(c)] for c in e if c.tag in ['p','h4']]} for e in cls(doc,'finish')]
 assert len(books)==7 and sum(len(b['sections']) for b in books)==62
 assert sum(len(s['rows']) for b in books for s in b['sections'])==328
-payload={'books':books,'essays':essays}
+overview=json.loads((root/'data/overview.json').read_text('utf8'))
+assert list(overview['chapters'])==[b['title'] for b in books]
+assert all(b['summary']['connections'] for b in books)
+assert all(ref['id'] in {p.get('id') for p in P} for ref in overview['passages'])
+payload={'books':books,'essays':essays,'overview':overview}
 (out/'book.js').write_text('window.ZHUANGZI = '+json.dumps(payload,ensure_ascii=False,indent=2)+';\n',encoding='utf8',newline='\n')
 font=base64.b64decode(re.search(r'data:font/woff;base64,([A-Za-z0-9+/=]+)',s)[1])
 assert font[:4]==b'wOFF'

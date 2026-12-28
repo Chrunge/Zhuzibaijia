@@ -30,7 +30,11 @@ try{
     const n=i+1;
     await nav('summary'+n);
     await el('nav a[href="#summary'+n+'"][aria-current="location"]').waitFor({state:'attached'});
-    assert(await visible('#text > .ending + .chapter-summary:last-child'));
+    assert(await visible('#text > .ending + .chapter-summary'));
+    assert.equal(await el('.connections p').count(),2);
+    assert.equal(await el('#overview').count(),i===6?1:0);
+    const other=i<6?n+1:n-1;
+    assert(await visible('#links'+n+' a[href="#summary'+other+'"]'));
     const steps=await p.evaluate(i=>window.ZHUANGZI.books[i].summary.steps,i);
     assert.equal(await el('.chapter-summary li').count(),steps.length);
     for(const [j,step] of steps.entries()){
@@ -46,6 +50,34 @@ try{
       assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow at '+width+' '+i);
     }
   }
+  await click('#links7 a[href="#summary1"]');
+  await el('#summary1').waitFor();
+  await nav('overview');
+  await el('.book-link[aria-current="location"]').waitFor({state:'attached'});
+  assert.equal(await el('#overview li').count(),7);
+  await click('#overview-6 a');
+  await el('#summary6').waitFor();
+  await nav('overview');
+  await click('#readEssays');
+  assert.equal(await el('#panel details').count(),5);
+  await p.keyboard.press('Escape');
+  await click('#overview-end a[href="#e6-73"]');
+  await el('#e6-73').waitFor();
+  await nav('overview');
+  await click('#notes');
+  assert(!await visible('#overview')&&!await visible('.book-link'));
+  await click('#find');
+  await el('#query').fill('七个窍');
+  await click('#hits a[href="#overview-end"]');
+  await el('#overview-end').waitFor();
+  await p.reload();
+  await el('#overview-end').waitFor();
+  assert(await el('#overview-end').evaluate(e=>e.getBoundingClientRect().top<innerHeight));
+  await click('#find');
+  await el('#query').fill('少了一只脚的王骀');
+  await click('#hits a[href="#links4"]');
+  await el('#links4').waitFor();
+  await nav('ch7');
   await click('#flow7_2 a');
   await p.waitForFunction(()=>location.hash==='#z7_3');
   await nav('summary7');
@@ -89,7 +121,7 @@ try{
   await el('#end3 details summary').click();
   assert(await visible('#end3 details[open]'));
   assert.deepEqual(errors,[]);
-  console.log(width,'七篇、三模式、两开关、段落定位、偏好、搜索、回读与篇末总结通过');
+  console.log(width,'七篇、三模式、两开关、段落定位、偏好、搜索、回读、篇章联系与卷末总览通过');
   await p.close();
  }
 }finally{await browser.close()}
