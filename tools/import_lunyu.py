@@ -1,0 +1,115 @@
+"""Import the supplied annotated HTML, preserving its chapter and paragraph links."""
+import base64
+import json
+import re
+import sys
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from lxml import html
+
+root = Path(__file__).resolve().parents[1]
+out = root / 'site' / 'lunyu'
+source = Path(sys.argv[1]).read_text(encoding='utf-8-sig')
+doc = html.fromstring(source)
+dialogue = json.loads((root / 'data' / 'chen-cai.json').read_text('utf8'))
+
+
+def text(node):
+    return node.text_content().strip()
+
+
+def public_link(url):
+    parsed = urlsplit(url)
+    assert parsed.scheme == 'https' and parsed.hostname in {
+        'zh.wikisource.org', 'www.zdic.net', 'dict.revised.moe.edu.tw', 'www.chineseclassic.com'
+    }, url
+    return url
+
+
+# No scripts, styles or event handlers from the input are carried into the reader.
+def appendix(section, targets):
+    title = text(section.find('h2'))
+    section.remove(section.find('h2'))
+    for node in section.xpath('./a[@href="#top"]'):
+        section.remove(node)
+    for element in section.iterdescendants():
+        assert element.tag in {'h3', 'h4', 'a', 'div', 'p', 'ul', 'li', 'span', 'b'}
+        assert set(element.attrib) <= {'id', 'class', 'href', 'title'}
+        if 'id' in element.attrib:
+            assert re.fullmatch(r'bk\d+|tone[A-Z]', element.get('id'))
+        if 'href' in element.attrib:
+            url = element.get('href')
+            assert element.tag == 'a'
+            if url.startswith('#'):
+                assert url[1:] in targets, url
+            else:
+                public_link(url)
+                element.set('target', '_blank')
+                element.set('rel', 'noopener noreferrer')
+    return {'title': title, 'html': ''.join(html.tostring(e, encoding='unicode') for e in section)}
+
+
+books = []
+targets = set()
+sections = doc.xpath('//main/section')
+directory = doc.get_element_by_id('directory')
+for n, (chapter, entry) in enumerate(zip(sections[:20], directory), 1):
+    assert chapter.get('id') == f'c{n}' and entry.get('href') == f'#c{n}'
+    title = text(chapter.find('h2'))
+    assert text(entry[1]) == title
+    book = {'title': title, 'sub': text(entry[2]), 'sections': []}
+    line = 0
+    current = None
+    for elem in chapter:
+        if elem.tag == 'h3':
+            assert current is None
+            j = len(book['sections']) + 1
+            assert elem.get('id') == f's{n}-{j}' and text(elem[0]) == f'{n}.{j}'
+            current = {'title': elem[0].tail.strip(), 'rows': []}
+        elif elem.tag == 'article':
+            line += 1
+            assert elem.get('id') == f'e{n}-{line}' and current
+            assert [x.get('class') for x in elem] == ['orig', 'vern', 'note']
+            row = [text(x.find('p')) for x in elem]
+            assert all(row)
+            current['rows'].append(row)
+        elif elem.tag == 'aside':
+            assert current and current['rows'] and elem.get('id') == f'r{n}-{j}'
+            assert elem[0][2].get('href') == f'#s{n}-{j}'
+            link = elem[0][1]
+            current['lesson'] = {
+                'title': text(link), 'url': public_link(link.get('href')),
+                'original': text(elem[1]), 'translation': text(elem[2]).removeprefix('白话'),
+                'question': text(elem[3]).removeprefix('对读')
+            }
+            assert all(current['lesson'].values())
+            book['sections'].append(current)
+            current = None
+        else:
+            continue
+        targets.add(elem.get('id'))
+    assert current is None and len(book['sections']) == int(text(entry[3]).split()[0])
+    books.append(book)
+
+assert len(books) == 20 and sum(len(b['sections']) for b in books) == 501
+assert sum(len(s['rows']) for b in books for s in b['sections']) == 541
+assert len(doc.xpath('//aside')) == 501 and len(doc.xpath('//article')) == 541
+existing = books[14]['sections'][0]['lesson']
+assert existing['original'].startswith('孔子不得行，绝粮七日') and existing['title'] == '《孔子家语·在厄》'
+assert public_link(dialogue['url']).split('#')[0] == existing['url']
+assert [g['id'] for g in dialogue['groups']] == ['kun', 'zilu', 'zigong', 'yanhui']
+targets.update(x.get('id') for e in sections[20:] for x in e.xpath('.//*[@id]'))
+indexes = {e.get('id'): appendix(e, targets) for e in sections[20:]}
+assert list(indexes) == ['guide', 'books', 'people', 'topics', 'sounds', 'about']
+assert indexes['sounds']['html'].count('class="iterm"') == 610
+payload = {'books': books, 'dialogue': dialogue, 'indexes': indexes}
+font = base64.b64decode(re.search(r'data:font/woff;base64,([A-Za-z0-9+/=]+)', source)[1])
+license_text = source.rsplit('<!--', 1)[-1].split('-->', 1)[0].strip()
+assert font[:4] == b'wOFF' and 'SIL OPEN FONT LICENSE' in license_text
+out.mkdir(exist_ok=True)
+(out / 'serif.woff').write_bytes(font)
+(out / 'OFL.txt').write_text('\n'.join(line.rstrip() for line in license_text.splitlines())+'\n', encoding='utf8', newline='\n')
+(out / 'book.js').write_text('window.LUNYU = ' + json.dumps(payload, ensure_ascii=False, indent=2)+';\n',
+                            encoding='utf8', newline='\n')
+print('《论语》二十篇，501 章、541 组对读、501 则选读、610 条字音。已接入《在厄》陈蔡问对。')

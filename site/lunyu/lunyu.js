@@ -1,0 +1,92 @@
+'use strict';
+window.createEdition = ({$,escape,icon,num,open,passage,labels}) => {
+  const {books,dialogue,indexes}=window.LUNYU;
+  const context=books[14].sections[0].lesson;
+  const prefix='chen-cai';
+  const groups=dialogue.groups.map((g,i)=>({
+    ...g, anchor:prefix+'-'+g.id,
+    // The last introductory paragraph is already the reading for 15.1.
+    rows:i?g.rows:[...g.rows,[context.original,context.translation]]
+  }));
+  const source=(title,url)=>'<a class="citation" target="_blank" rel="noopener noreferrer" href="'+
+    escape(url)+'">'+escape(title)+icon('next')+'</a>';
+  const prompt=text=>'<div class="prompt"><strong>对读</strong><p>'+escape(text)+'</p></div>';
+  const related='<a class="related" href="#chen-cai">陈蔡问对'+icon('next')+'</a>';
+  function chenCai(){
+    return '<aside class="lesson with-note" id="r15-1"><div id="chen-cai">'+
+      '<div class="lesson-head"><span>课后扩展</span>'+source(dialogue.source,dialogue.url)+'</div>'+
+      '<h3>'+escape(dialogue.title)+'</h3><div class="voices">'+groups.map(g=>
+        '<a href="#'+g.anchor+'">'+escape(g.title)+'</a>').join('')+'</div>'+
+      groups.map((g,i)=>'<section class="exchange" id="'+g.anchor+'"><h4>'+escape(g.title)+
+        (g.sub?'<span>'+escape(g.sub)+'</span>':'')+'</h4>'+labels+
+        g.rows.map((row,j)=>passage(row,g.anchor+'-'+(j+1))).join('')+
+        (i===0?prompt(context.question):'')+'</section>').join('')+
+      prompt(dialogue.reflection)+
+      '<div class="fine">据《孔子家语》卷五《在厄第二十》节录，略去夹注。“陈蔡问对”为本页所加小标题。</div>'+
+      '<div class="voices"><a href="#s15-1">卫灵公 15.1　君子固穷</a><a href="#s11-2">先进 11.2　从我于陈蔡者</a></div></div></aside>';
+  }
+  function extra({lesson:l},n,j){
+    if(n===15&&j===1)return chenCai();
+    const id='r'+n+'-'+j;
+    return '<aside class="lesson with-note" id="'+id+'"><div class="lesson-head"><span>课后选读</span>'+
+      source(l.title,l.url)+'</div>'+passage([l.original,l.translation],id+'-text')+prompt(l.question)+
+      (n===11&&j===2?related:'')+'</aside>';
+  }
+  const catalog={
+    directory:{title:'全书目录',html:'<div class="ly-books">'+books.map((b,i)=>
+      '<a href="#c'+(i+1)+'"><span>'+num(i)+'</span>'+escape(b.title)+'<small>'+b.sections.length+' 章</small></a>').join('')+
+      '</div>'+related},
+    ...indexes
+  };
+  function showIndex(key){
+    const entry=catalog[key];
+    const tabs=Object.entries(catalog).map(([id,item])=>'<button data-index="'+id+'"'+
+      (key===id?' aria-current="true"':'')+'>'+escape(item.title)+'</button>').join('');
+    open(entry.title,'<div class="catalog"><div class="tabs">'+tabs+'</div>'+entry.html+
+      (key==='about'?'<p>《陈蔡问对》另据'+source(dialogue.source,dialogue.url)+
+        '补入三位弟子的问答，附白话与注释。</p><p class="fine">正文字体　<a href="OFL.txt">Noto Serif CJK SC · SIL OFL</a></p>':'')+
+      (['guide','books','topics'].includes(key)?related:'')+'</div>');
+  }
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('[data-index]');
+    if(button){showIndex(button.dataset.index);return;}
+    const link=event.target.closest('.catalog a[href^="#"]');
+    if(!link)return;
+    if(/^#(?:tone|bk)/.test(link.hash)){
+      event.preventDefault();
+      $(link.hash.slice(1))?.scrollIntoView({block:'start'});
+      return;
+    }
+    $('panel').close();
+  });
+  function searchSection(hit,{lesson:l},n,j){
+    const label='课后选读　'+n+'.'+j;
+    if(n===15&&j===1)return;
+    const id='r'+n+'-'+j;
+    hit(l.title+'　'+l.question,id,label,'notes');
+    hit(l.original,id,label+' 原文','original');
+    hit(l.translation,id,label+' 白话','translation');
+  }
+  function searchEnd(hit){
+    hit(dialogue.title+'　'+dialogue.source+' '+dialogue.reflection,'chen-cai','卫灵公 15.1　陈蔡问对','notes');
+    hit(context.question,'r15-1','卫灵公 15.1　对读','notes');
+    for(const g of groups){
+      const title='陈蔡问对　'+g.title;
+      hit(g.title+'　'+(g.sub||''),g.anchor,title,'notes');
+      g.rows.forEach((row,i)=>row.forEach((s,k)=>hit(s,g.anchor+'-'+(i+1),
+        title+' · '+['原文','白话','注释'][k],['original','translation','gloss'][k])));
+    }
+  }
+  return {
+    books, name:'论语', label:'论语第', store:'lunyu.v1', prefix:'c', numbered:true,
+    sectionId:(n,j)=>'s'+n+'-'+j,
+    extra, anchors:'.lesson-head,.exchange h4,.prompt', sections:'.section',
+    noteHash:/^#(?:r\d|chen-cai)/,
+    chapterNumber(hash){
+      if(/^#chen-cai(?:-(?:kun|zilu|zigong|yanhui)(?:-[1-3])?)?$/.test(hash))return 15;
+      const m=hash.match(/^#(?:c|s|e|r)([1-9]|1\d|20)(?:-\d+)?$/);
+      return m?Number(m[1]):0;
+    },
+    searchTitle:'搜索论语', placeholder:'如　学而时习之、陈蔡问对、15.1',searchSection,searchEnd
+  };
+};
