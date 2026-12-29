@@ -11,6 +11,14 @@
     "label": "《道德经》对话 · 第二卷",
     "url": "https://chrunge.github.io/blog/reading-laozi-dialogues/#第二卷儒道互映人道治世与天道玄微"
   },
+  "D3": {
+    "label": "《道德经》对话 · 第三卷",
+    "url": "https://chrunge.github.io/blog/reading-laozi-dialogues/#第三卷观物映己科学理性与大道智慧"
+  },
+  "D4": {
+    "label": "《道德经》对话 · 第四卷",
+    "url": "https://chrunge.github.io/blog/reading-laozi-dialogues/#第四卷兵道同源战争天道与打工人的人间实战"
+  },
   "D6": {
     "label": "《道德经》对话 · 第六卷",
     "url": "https://chrunge.github.io/blog/reading-laozi-dialogues/#第六卷逍遥红尘庄周哲学的现实落地与生死大观"
@@ -67,6 +75,14 @@
     "label": "共参 K02 · 能力与责任",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k02夫子之道-第-2-轮对话对象孔子夫子"
   },
+  "K03": {
+    "label": "共参 K03 · 求人用我，又说不怕人不知",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k03夫子之道-第-3-轮对话对象孔子夫子"
+  },
+  "K06": {
+    "label": "共参 K06 · 真诚也需要学怎么说吗",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k06夫子之道-第-6-轮对话对象孔子夫子"
+  },
   "K08": {
     "label": "共参 K08 · 好学要学什么",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k08夫子之道-第-8-轮对话对象孔子夫子"
@@ -87,6 +103,14 @@
     "label": "共参 K23 · 两种不惑",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k23夫子之道-第-23-轮对话对象孔子夫子"
   },
+  "K29": {
+    "label": "共参 K29 · 求人用我，又说不怕人不知",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k29夫子之道-第-29-轮对话对象孔子夫子"
+  },
+  "K31": {
+    "label": "共参 K31 · 听到别人的难处，为什么暗自高兴",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k31夫子之道-第-31-轮对话对象孔子夫子"
+  },
   "K32": {
     "label": "共参 K32 · 哀矜而勿喜",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k32夫子之道-第-32-轮对话对象孔子夫子"
@@ -103,6 +127,14 @@
     "label": "共参 K36 · 既往不咎",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k36夫子之道-第-36-轮对话对象孔子夫子"
   },
+  "K37": {
+    "label": "共参 K37 · 受宠若惊，能不能算第一步",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k37夫子之道-第-37-轮对话对象孔子夫子"
+  },
+  "K38": {
+    "label": "共参 K38 · 受宠若惊，能不能算第一步",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k38夫子之道-第-38-轮对话对象孔子夫子"
+  },
   "K43": {
     "label": "共参 K43 · 面对隐者的嘲讽",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k43夫子之道-第-43-轮对话对象孔子夫子"
@@ -110,6 +142,10 @@
   "K49": {
     "label": "共参 K49 · 教人与中庸",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k49夫子之道-第-49-轮对话对象孔子夫子"
+  },
+  "K51": {
+    "label": "共参 K51 · 中庸是找一个平衡点吗",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k51夫子之道-第-51-轮对话对象孔子夫子"
   },
   "K53": {
     "label": "共参 K53 · 今天怎样行礼",
@@ -127,9 +163,17 @@
     "label": "共参 K58 · 见义与勇",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k58夫子之道-第-58-轮对话对象孔子夫子"
   },
+  "K59": {
+    "label": "共参 K59 · 中庸是找一个平衡点吗",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k59夫子之道-第-59-轮对话对象孔子夫子"
+  },
   "K60": {
     "label": "共参 K60 · 中庸札记改稿",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k60k61-融合定稿夫子之道-第-6061-轮对话对象孔子夫子"
+  },
+  "K63": {
+    "label": "共参 K63 · 三十二个字，为什么留下“柔学”",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k63夫子之道-第-63-轮对话对象孔子夫子"
   },
   "K64": {
     "label": "共参 K64 · 三十二字自勉",
@@ -143,9 +187,17 @@
     "label": "共参 K66 · 别再夸我读懂了",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k66夫子之道-第-66-轮对话对象孔子夫子"
   },
+  "K71": {
+    "label": "共参 K71 · 古人谈得投机，见了活人却犯难",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k71夫子之道-第-71-轮对话对象孔子夫子"
+  },
   "K72": {
     "label": "共参 K72 · 读论语五问",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k72夫子之道-第-72-轮对话对象孔子夫子"
+  },
+  "K73": {
+    "label": "共参 K73 · 古人谈得投机，见了活人却犯难",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k73夫子之道-第-73-轮对话对象孔子夫子"
   },
   "K74": {
     "label": "共参 K74 · 借来的眼光",
@@ -159,13 +211,101 @@
     "label": "共参 K76 · 给“殆已”续字",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k76夫子之道-第-76-轮对话对象孔子夫子"
   },
+  "L02": {
+    "label": "共参 L02 · 第一次问断句，几天后自己重译",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l02道德经-第-2-轮对话对象老子老聃"
+  },
+  "L06": {
+    "label": "共参 L06 · 第一次问断句，几天后自己重译",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l06道德经-第-6-轮对话对象老子老聃"
+  },
   "L09": {
     "label": "共参 L09 · 无为与日常",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l09道德经-第-9-轮对话对象老子老聃"
   },
+  "L10": {
+    "label": "共参 L10 · 大道废了，才谈仁义吗",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l10道德经-第-10-轮对话对象老子老聃"
+  },
+  "L11": {
+    "label": "共参 L11 · 如果家里还有人等着我",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l11道德经-第-11-轮对话对象老子老聃"
+  },
+  "L12": {
+    "label": "共参 L12 · 说不争的人，为什么还在争",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l12道德经-第-12-轮对话对象老子老聃"
+  },
+  "L16": {
+    "label": "共参 L16 · 水往低处流，人也该如此吗",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l16道德经-第-16-轮对话对象老子老聃"
+  },
+  "L17": {
+    "label": "共参 L17 · 水往低处流，人也该如此吗",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l17道德经-第-17-轮对话对象老子老聃"
+  },
+  "L18": {
+    "label": "共参 L18 · 水往低处流，人也该如此吗",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l18道德经-第-18-轮对话对象老子老聃"
+  },
+  "L19": {
+    "label": "共参 L19 · 说不争的人，为什么还在争",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l19道德经-第-19-轮对话对象老子老聃"
+  },
+  "L20": {
+    "label": "共参 L20 · 长远的结果，死去的人等得到吗",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l20道德经-第-20-轮对话对象老子老聃"
+  },
+  "L21": {
+    "label": "共参 L21 · 长远的结果，死去的人等得到吗",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l21道德经-第-21-轮对话对象老子老聃"
+  },
+  "L22": {
+    "label": "共参 L22 · 长远的结果，死去的人等得到吗",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l22道德经-第-22-轮对话对象老子老聃"
+  },
+  "L23": {
+    "label": "共参 L23 · 长远的结果，死去的人等得到吗",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l23道德经-第-23-轮对话对象老子老聃"
+  },
+  "L25": {
+    "label": "共参 L25 · 工作被人抢了，争不争",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l25道德经-第-25-轮对话对象老子老聃"
+  },
+  "L26": {
+    "label": "共参 L26 · 工作被人抢了，争不争",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l26道德经-第-26-轮对话对象老子老聃"
+  },
+  "L27": {
+    "label": "共参 L27 · 工作被人抢了，争不争",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l27道德经-第-27-轮对话对象老子老聃"
+  },
+  "L29": {
+    "label": "共参 L29 · 第一次问断句，几天后自己重译",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l29道德经-第-29-轮对话对象老子老聃"
+  },
   "L31": {
     "label": "共参 L31 · 无己、无功、无名",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l31道德经-第-31-轮对话对象老子老聃"
+  },
+  "L32": {
+    "label": "共参 L32 · 工作被人抢了，争不争",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l32道德经-第-32-轮对话对象老子老聃"
+  },
+  "L39": {
+    "label": "共参 L39 · 如果家里还有人等着我",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l39道德经-第-39-轮对话对象老子老聃"
+  },
+  "L40": {
+    "label": "共参 L40 · 如果家里还有人等着我",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l40道德经-第-40-轮对话对象老子老聃"
+  },
+  "L42": {
+    "label": "共参 L42 · 三十二个字，为什么留下“柔学”",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l42道德经-第-42-轮对话对象老子老聃"
+  },
+  "L43": {
+    "label": "共参 L43 · 齐物，连对错也齐了吗",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l43道德经-第-43-轮对话对象老子老聃"
   },
   "L44": {
     "label": "共参 L44 · 何谓薪火相传",
@@ -175,13 +315,25 @@
     "label": "共参 L45 · 亲人病逝与哀伤",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l45道德经-第-45-轮对话对象老子老聃"
   },
+  "L46": {
+    "label": "共参 L46 · 亲人离去，两家真的相反吗",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l46道德经-第-46-轮对话对象老子老聃"
+  },
   "L47": {
     "label": "共参 L47 · 小大之辨与齐物",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l47道德经-第-47-轮对话对象老子老聃"
   },
+  "L53": {
+    "label": "共参 L53 · 少一点期望，还要不要作打算",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l53道德经-第-53-轮对话对象老子老聃"
+  },
   "L54": {
     "label": "共参 L54 · 远虑与期待",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l54道德经-第-54-轮对话对象老子老聃"
+  },
+  "L55": {
+    "label": "共参 L55 · 齐物，连对错也齐了吗",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l55道德经-第-55-轮对话对象老子老聃"
   },
   "L56": {
     "label": "共参 L56 · 齐物还有是非吗",
@@ -202,6 +354,10 @@
   "L65": {
     "label": "共参 L65 · 从“命也”到“乐也”",
     "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l65道德经-第-65-轮对话对象老子老聃"
+  },
+  "L75": {
+    "label": "共参 L75 · 一句“我为你付出”，怎么成了借据",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l75道德经-第-75-轮对话对象老子老聃"
   },
   "L76": {
     "label": "共参 L76 · 日常用词的反省",

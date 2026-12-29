@@ -276,3 +276,45 @@ mark{background:var(--rose);color:var(--rust)}
  .switches button{font-size:13px}
  .switches{gap:7px}
 }
+
+/* Shared book navigation and annotated excerpts */
+#library{display:flex;gap:1.1em;font:15px/2 var(--serif);padding:0 10px 14px;border-bottom:1px solid var(--line);margin-bottom:20px;color:var(--quiet)}
+#library span{color:var(--ink);font-weight:700}
+#library a:hover,#journeys:hover,.trace-list a:hover,.journey a:hover{color:var(--rust)}
+#journeys{display:flex;gap:.6em;align-items:center;justify-content:start;font-size:15px;width:100%;padding:8px 10px;margin:-8px 0 10px;color:var(--accent)}
+#journeys svg{width:18px;height:18px}
+#journeys span{font:13px system-ui;color:var(--quiet)}
+.trace-list a{display:grid;grid-template-columns:1fr auto;padding:12px 0;border-top:1px solid var(--line);line-height:1.65;align-items:center}
+.trace-list a small{grid-column:1;color:var(--quiet);font:14px/1.8 system-ui}
+.trace-list svg{grid-column:2;grid-row:1/3;width:1em;margin-left:.7em}
+.journey{scroll-margin-top:calc(var(--header) + var(--bar) + 12px);max-width:36em;margin:1.4em auto 0;font:calc(var(--size)*.93)/1.95 var(--serif);letter-spacing:.02em}
+.journey+.journey{margin-top:.7em}
+.journey summary{font-weight:600;line-height:1.75}
+.journey summary span{font:14px/2 system-ui;color:var(--rust);margin-right:1em;white-space:nowrap}
+.journey ol{padding:0;margin:1.4em 0 1em .38em;list-style:none}
+.journey li{position:relative;padding:0 0 1.45em 1.1em;border-left:1px solid var(--line)}
+.journey li:last-child{padding-bottom:.3em;border-color:transparent}
+.journey li:before{content:'';position:absolute;left:-.29em;top:8px;width:.5em;height:.5em;background:var(--accent);border-radius:50%}
+.journey li.reply:before{background:var(--quiet)}
+.journey li div,.trace-links{display:flex;align-items:center;gap:.65em;flex-wrap:wrap;font:14px/1.9 system-ui;color:var(--quiet)}
+.journey li span{color:var(--accent)}
+.journey li.reply span,.journey .reply blockquote{color:var(--quiet)}
+.journey a{display:inline-flex;align-items:center;color:var(--accent);gap:3px}
+.journey li a{margin-left:auto}
+.journey a svg{width:12px;height:12px;transform:rotate(-45deg)}
+.volumes{display:flex;justify-content:space-around;gap:.5em;margin-bottom:.8em;color:var(--quiet);font-size:14px}
+.volumes a{padding:6px 0}
+.volumes a:hover{color:var(--rust)}
+.journey blockquote{margin:.35em 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.aside-note{background:var(--panel);padding:1em 1.15em;border-radius:6px;font-size:.95em;color:var(--body)}
+.aside-note h4{color:var(--rust);font-size:.95em;margin-bottom:.3em}
+.trace-links{margin:14px 0 22px;gap:.3em 1.3em}
+.trace-links a{min-height:36px}
+@media(max-width:690px){
+ .journey{font-size:max(16px,calc(var(--size)*.86))}
+ .journey li div{gap:.4em}
+ .journey li{padding-left:.9em}
+ .journey summary span{margin-right:.6em}
+ .laozi .brand{letter-spacing:.06em;font-size:22px}
+}
+@media(max-width:370px){.laozi .brand img{display:none}}

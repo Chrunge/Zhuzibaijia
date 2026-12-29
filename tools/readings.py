@@ -8,12 +8,16 @@ DATA = Path(__file__).resolve().parents[1] / 'data'
 
 def reading_index(books, name):
     sources = json.loads((DATA / 'dialogues.json').read_text('utf8'))
-    if name == 'lunyu':
-        other, file, path = '庄子', 'summaries.json', '../index.html'
-    else:
-        other, file, path = '论语', 'lunyu-readings.json', 'lunyu/index.html'
-    titles = json.loads((DATA / file).read_text('utf8'))
-    links = {f'{other}·{title}': f'{path}#summary{n}' for n, title in enumerate(titles, 1)}
+    editions = {
+        'zhuangzi': ('庄子', 'summaries.json', 'index.html'),
+        'lunyu': ('论语', 'lunyu-readings.json', 'lunyu/index.html'),
+    }
+    links = {}
+    root = '' if name == 'zhuangzi' else '../'
+    for key, (other, file, path) in editions.items():
+        if key != name:
+            titles = json.loads((DATA / file).read_text('utf8'))
+            links.update({f'{other}·{title}': f'{root}{path}#summary{n}' for n, title in enumerate(titles, 1)})
     local = {b['title'] for b in books}
     used = {}
     for b in books:

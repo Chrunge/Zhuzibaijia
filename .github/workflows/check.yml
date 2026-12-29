@@ -20,5 +20,7 @@ jobs:
           node-version: '22'
       - name: Check import scripts
         run: python3 -m py_compile tools/*.py
+      - name: Check Laozi and dialogue excerpts
+        run: python3 tools/build_reading.py --check
       - name: Check text, references and offline editions
         run: node --test

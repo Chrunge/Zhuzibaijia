@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="reader.css">
 <script defer src="book.js"></script>
 <script defer src="zhuangzi.js"></script>
+<script defer src="journeys.js"></script>
+<script defer src="journey-reader.js"></script>
 <script defer src="reader.js"></script>
 </head>
 <body>
@@ -47,7 +49,9 @@
 <div id="shade" hidden></div>
 <div class="wrap layout">
  <aside id="contents" aria-label="全书目录">
+  <nav id="library" aria-label="三书共读"></nav>
   <div class="side-title"><svg><use href="#i-book"/></svg>篇目<button id="closeMenu" aria-label="关闭目录"><svg><use href="#i-close"/></svg></button></div>
+  <button id="journeys" aria-haspopup="dialog">思路回看</button>
   <nav id="chapters" aria-label="内篇七篇"></nav>
   <div class="more">
    <button id="essays" class="with-note"><svg><use href="#i-leaf"/></svg>卷末合读</button>

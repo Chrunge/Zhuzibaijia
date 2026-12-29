@@ -84,12 +84,6 @@ window.createEdition = ({$,escape,icon,num,open,passage,labels}) => {
     sectionId:(n,j)=>'s'+n+'-'+j,
     extra, anchors:'.lesson-head,.exchange h4,.prompt',
     reading:window.LUNYU.reading, endLabel:'篇末读记',
-    navEnd:n=>'<a class="with-note" href="#end'+n+'">篇末读记</a>'+
-      '<a class="with-note" href="#summary'+n+'">篇章提纲</a>',
-    ending({end},n){
-      return '<section class="ending with-note" id="end'+n+'"><div class="kicker">篇末读记</div>'+
-        '<h2>'+escape(end.title)+'</h2>'+end.body.map(p=>'<p>'+escape(p)+'</p>').join('')+'</section>';
-    },
     noteHash:/^#(?:r\d|chen-cai|end|summary|flow|links)/,
     chapterNumber(hash){
       if(/^#chen-cai(?:-(?:kun|zilu|zigong|yanhui)(?:-[1-3])?)?$/.test(hash))return 15;

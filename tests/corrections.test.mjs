@@ -88,6 +88,11 @@ test('二十篇读记、提纲和章号与编辑稿及经文一致',()=>{
 
 test('逐篇核对两书跨篇链接和三份公开对话的出处',()=>{
   const sources=data('dialogues'), used=new Set();
+  for(const item of data('journeys')){
+    used.add(item.ref);
+    for(const step of item.steps)used.add(step.round);
+  }
+  for(const b of data('daodejing-readings'))for(const key of b.summary.refs)used.add(key);
   for(const [edition,other,base,name] of [
     [window.ZHUANGZI,l,'lunyu/index.html','论语'],[window.LUNYU,z,'../index.html','庄子']
   ]){

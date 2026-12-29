@@ -14,8 +14,19 @@
       '<p class="original">'+escape(old)+'</p><p class="translation">'+escape(modern)+'</p></div>'+
       annotation(comment)+'</div>';
   }
-  const edition=window.createEdition({$,escape,icon,num,open,passage,annotation,labels,linkedChapters});
+  const edition={
+    navEnd:n=>'<a class="with-note" href="#end'+n+'">篇末读记</a>'+
+      '<a class="with-note" href="#summary'+n+'">篇章提纲</a>',
+    ending({end},n){
+      return '<section class="ending with-note" id="end'+n+'"><div class="kicker">篇末读记</div>'+
+        '<h2>'+escape(end.title)+'</h2>'+end.body.map(p=>'<p>'+escape(p)+'</p>').join('')+'</section>';
+    },
+    ...window.createEdition({$,escape,icon,num,open,passage,annotation,labels,linkedChapters})
+  };
   const {books,store,prefix,sectionId,noteHash}=edition;
+  const journeys=window.createJourneys({$,escape,icon,open,edition});
+  const isNote=hash=>noteHash.test(hash)||journeys.route(hash);
+  const number=(n,j)=>edition.sectionNumber?.(n,j)??(edition.numbered?n+'.'+j:num(j-1));
   // Share the original source numbering between navigation, rendering and search.
   const passageAliases=new Map();
   const sourceLines=books.map(({sections,mergedLines=[]},i)=>{
@@ -80,8 +91,8 @@
     const {overview,steps,connections,refs}=book.summary;
     const outline=steps.map((step,i)=>{
       const first=step.from, last=(steps[i+1]?.from||book.sections.length+1)-1;
-      const range=edition.numbered ? n+'.'+first+(first===last?'':'–'+n+'.'+last) :
-        '第'+num(first-1)+(first===last?'':'至'+num(last-1))+'节';
+      const range=edition.sectionRange?.(n,first,last)??(edition.numbered ? n+'.'+first+(first===last?'':'–'+n+'.'+last) :
+        '第'+num(first-1)+(first===last?'':'至'+num(last-1))+'节');
       return '<li id="flow'+n+'_'+(i+1)+'"><a href="#'+sectionId(n,first)+'" title="回到'+
         escape(book.sections[first-1].title)+'">'+range+icon('next')+'</a>'+
         '<div><h4>'+escape(step.title)+'</h4><p>'+escape(step.text)+'</p></div></li>';
@@ -102,7 +113,7 @@
     $('chapters').innerHTML=books.map((b,i)=>{
       const n=i+1, chosen=i===chapter;
       const subs=chosen?b.sections.map((s,j)=>'<a href="#'+sectionId(n,j+1)+'">'+
-        (edition.numbered?(j+1)+'　':'')+escape(s.title)+'</a>').join('')+(edition.navEnd?.(n)||''):'';
+        (edition.sectionNumber?number(n,j+1)+'　':edition.numbered?(j+1)+'　':'')+escape(s.title)+'</a>').join('')+edition.navEnd(n):'';
       return '<div class="chapter'+(chosen?' chosen':'')+'"><a class="major" href="#'+prefix+n+'"'+
         (chosen?' aria-current="page"':'')+'><span>'+num(i)+'</span>'+escape(b.title)+icon('next')+'</a>'+
         (chosen?'<div class="subs">'+subs+'</div>':'')+'</div>';
@@ -114,7 +125,7 @@
     selected='';
     contents();
     document.title=b.title+' · '+edition.name+'｜云海小鲸';
-    $('volume').textContent=edition.label+num(chapter);
+    $('volume').textContent=edition.volume?.(n)??edition.label+num(chapter);
     $('title').textContent=b.title;
     $('subtitle').textContent=b.sub;
     let line=0;
@@ -122,14 +133,14 @@
       const j=i+1;
       const rows=s.rows.map(row=>passage(row,'e'+n+'-'+sourceLines[chapter][line++])).join('');
       return '<section class="section" id="'+sectionId(n,j)+'"><h2><small>'+
-        (edition.numbered?n+'.'+j:num(i))+'</small>'+escape(s.title)+'</h2>'+
-        labels+rows+edition.extra(s,n,j)+'</section>';
+        number(n,j)+'</small>'+escape(s.title)+'</h2>'+
+        labels+rows+(edition.extra?.(s,n,j)||'')+journeys.html(sectionId(n,j))+'</section>';
     }).join('')+edition.ending(b,n)+chapterSummary(b,n)+(edition.afterSummary?.(n)||'');
     edition.afterRender?.();
     const turn=(to,dir)=>'<a class="'+dir+'" href="#'+prefix+to+'">'+icon('next')+'<span>'+(dir==='prev'?'上一篇':'下一篇')+'　'+books[to-1].title+'</span></a>';
     $('turn').innerHTML=(n>1?turn(n-1,'prev'):'')+
       (n<books.length?turn(n+1,'next'):'<a href="#'+prefix+'1" class="next">'+icon('next')+'回到卷首</a>');
-    anchors=all('.passage,.ending,.chapter-summary > summary,.chapter-summary li,.connections,'+edition.anchors);
+    anchors=all('.passage,.journey,.ending,.chapter-summary > summary,.chapter-summary li,.connections'+(edition.anchors?','+edition.anchors:''));
     sections=all('.section,.ending,.chapter-summary'+(edition.moreSections?','+edition.moreSections:''));
     if(!narrow.matches)$('contents').scrollTop=0;
   }
@@ -196,10 +207,10 @@
   function go() {
     revealControls();
     const hash=location.hash;
-    const route=edition.chapterNumber(hash), n=route||1;
+    const route=edition.chapterNumber(journeys.route(hash)||hash), n=route||1;
     drawer(false);
     if(chapter!==n-1)render(n);
-    if(noteHash.test(hash)&&!notes){notes=true;settings();}
+    if(isNote(hash)&&!notes){notes=true;settings();}
     const id=hash.slice(1);
     const target=route&&$(passageAliases.get(id)||id);
     if(target){
@@ -221,7 +232,7 @@
   $('gloss').onclick=()=>change(()=>gloss=!gloss);
   $('notes').onclick=()=>change(()=>{
     notes=!notes;
-    if(!notes&&noteHash.test(location.hash)){
+    if(!notes&&isNote(location.hash)){
       const parent=$(selected)?.closest('.section');
       history.replaceState(null,'','#'+(parent?.id||prefix+(chapter+1)));
     }
@@ -266,13 +277,14 @@
         const hit=(str,id,label,need)=>addHit(str,id,b.title+'　·　'+label,need);
         b.sections.forEach((s,k)=>{
           const anchor=sectionId(i+1,k+1);
-          const label=edition.numbered?(i+1)+'.'+(k+1):'第'+num(k)+'节';
-          hit((edition.numbered?label+'　':'')+s.title,anchor,label);
+          const label=edition.sectionRange?.(i+1,k+1,k+1)??(edition.numbered?number(i+1,k+1):'第'+num(k)+'节');
+          hit((edition.numbered||edition.sectionRange?label+'　':'')+s.title,anchor,label);
           s.rows.forEach(row=>{
             const line=sourceLines[i][r++];
-            row.forEach((v,col)=>hit(v,'e'+(i+1)+'-'+line,['原文','译文','注释'][col]+'　'+(edition.numbered?label:pad(line)),['original','translation','gloss'][col]));
+            row.forEach((v,col)=>hit(v,'e'+(i+1)+'-'+line,['原文','译文','注释'][col]+'　'+(edition.numbered||edition.sectionRange?label:pad(line)),['original','translation','gloss'][col]));
           });
-          edition.searchSection(hit,s,i+1,k+1);
+          edition.searchSection?.(hit,s,i+1,k+1);
+          journeys.search(hit,anchor);
         });
         hit([b.end.title,...b.end.body].join(' '),'end'+(i+1),edition.endLabel,'notes');
         hit(b.summary.overview,'summary'+(i+1),'篇末概要','notes');
@@ -306,6 +318,7 @@
     if(e.key==='/'&&!e.altKey&&!e.metaKey&&!e.ctrlKey){e.preventDefault();find();}
   });
   addEventListener('scroll',()=>{trackControls();schedule();},{passive:true});
+  $('text').addEventListener('toggle',schedule,true);
   addEventListener('resize',schedule);
   settings();
   go();

@@ -33,7 +33,7 @@ try{
   for(const [i,count] of [38,65,17,63,41,74,29].entries()){
     if(i)await nav('ch'+(i+1));
     assert.equal(await el('.passage').count(),count);
-    assert.equal(await el('.section').count(),await el('.section > .reflection:last-child').count());
+    assert.equal(await el('.section').count(),await el('.section > .reflection:is(:last-child,:has(+ .journey))').count());
     assert.equal(await el('.ending').count(),1);
     assert(await el('.ending').evaluate(e=>e.offsetWidth<=parseFloat(getComputedStyle(e).fontSize)*36+1));
     const n=i+1;

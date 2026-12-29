@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf9f5">
+<meta name="description" content="《道德经》道经、德经八十一章，原文与白话对读。随文注释、读书对话、篇末读记与提纲。">
+<title>道德经 · 八十一章｜云海小鲸</title>
+<link rel="icon" href="water.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../reader.css">
+<script defer src="book.js"></script>
+<script defer src="daodejing.js"></script>
+<script defer src="../journeys.js"></script>
+<script defer src="../journey-reader.js"></script>
+<script defer src="../reader.js"></script>
+</head>
+<body class="laozi">
+<svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+ <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 14A9.4 9.4 0 0 1 10 3a9.4 9.4 0 1 0 11 11Z"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol>
+ <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M3 21 16 8m-9 9-1-6 9-8q7-3 6 4l-4 6h-4l1 2-4 3-3-1Z"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8m-16-2v11h5v-6h4v6h5V9"/></symbol>
+ <symbol id="i-columns" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></symbol>
+</svg>
+<a href="#reading" class="skip">跳到正文</a>
+<header id="topbar">
+ <div class="wrap top">
+  <button id="menu" type="button" aria-controls="contents" aria-expanded="false" aria-label="展开目录"><svg><use href="#i-menu"/></svg></button>
+  <a class="brand" href="#vol1" aria-label="道德经，道经上篇"><img src="water.svg" width="40" height="40" alt="">道德经</a>
+  <span class="edition">八十一章</span>
+  <div class="actions">
+   <button id="find" aria-label="搜索全文" aria-haspopup="dialog"><svg><use href="#i-find"/></svg><span>搜索全文</span><kbd>/</kbd></button>
+   <div class="size-wrap">
+    <button id="size" aria-label="字号设置" aria-expanded="false" aria-controls="sizes" title="字号设置">大<span>小</span></button>
+    <div id="sizes" hidden><button id="smaller" aria-label="减小字号">−</button><output id="value"></output><button id="bigger" aria-label="增大字号">＋</button></div>
+   </div>
+   <button id="theme" aria-label="夜间阅读" title="夜间阅读"><svg><use href="#i-moon"/></svg></button>
+   <a class="blog" href="https://chrunge.github.io/" aria-label="返回云海小鲸博客"><svg><use href="#i-home"/></svg><span>云海小鲸</span></a>
+  </div>
+ </div>
+ <div id="progress"></div>
+</header>
+<div id="shade" hidden></div>
+<div class="wrap layout">
+ <aside id="contents" aria-label="全书目录">
+  <nav id="library" aria-label="三书共读"></nav>
+  <div class="side-title"><svg><use href="#i-book"/></svg>篇目<button id="closeMenu" aria-label="关闭目录"><svg><use href="#i-close"/></svg></button></div>
+  <button id="journeys" aria-haspopup="dialog">思路回看</button>
+  <div class="volumes"><a href="#vol1">道经 1–37</a><a href="#vol2">德经 38–81</a></div>
+  <nav id="chapters" aria-label="道经与德经"></nav>
+  <div class="more"><button id="sources">底本与读法</button></div>
+ </aside>
+ <main id="reading" tabindex="-1">
+  <div id="cover">
+   <div id="volume"></div>
+   <h1 id="title"></h1>
+   <p id="subtitle"></p>
+  </div>
+  <div id="controls" role="region" aria-label="阅读设置">
+   <div class="modes" role="group" aria-label="阅读模式">
+    <button data-mode="original" aria-label="仅原文">原文</button>
+    <button data-mode="translation" aria-label="仅译文">译文</button>
+    <button data-mode="paired" aria-label="原文译文对读"><svg><use href="#i-columns"/></svg>对读</button>
+   </div>
+   <div class="switches">
+    <button id="gloss" role="switch">注释<span></span></button>
+    <button id="notes" role="switch" title="思路回看、篇末读记与篇章提纲">读记<span></span></button>
+   </div>
+  </div>
+  <div id="text"></div>
+  <footer id="turn"></footer>
+ </main>
+</div>
+<button id="backTop" aria-label="回到篇首" hidden><svg><use href="#i-up"/></svg></button>
+<dialog id="panel" aria-labelledby="dialogTitle">
+ <div class="dialog-head"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+ <div id="panelBody"></div>
+</dialog>
+<noscript>请启用 JavaScript 阅读《道德经》八十一章。</noscript>
+</body>
+</html>
