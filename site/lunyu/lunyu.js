@@ -42,7 +42,8 @@ window.createEdition = ({$,escape,icon,num,open,passage,labels}) => {
     const entry=catalog[key];
     const tabs=Object.entries(catalog).map(([id,item])=>'<button data-index="'+id+'"'+
       (key===id?' aria-current="true"':'')+'>'+escape(item.title)+'</button>').join('');
-    open(entry.title,'<div class="catalog"><div class="tabs">'+tabs+'</div>'+entry.html+
+    open(entry.title,'<div class="catalog"><div class="tabs">'+tabs+'</div>'+
+      (key==='guide'?'<p>打开“延伸”，每篇末尾可读本篇读记，展开提纲看章段与篇章联系。点章号回到经文，点“回看读书对话”下的链接可查原讨论。</p>':'')+entry.html+
       (key==='about'?'<p>《陈蔡问对》另据'+source(dialogue.source,dialogue.url)+
         '补入三位弟子的问答，附白话与注释。</p><p class="fine">正文字体　<a href="OFL.txt">Noto Serif CJK SC · SIL OFL</a></p>':'')+
       (['guide','books','topics'].includes(key)?related:'')+'</div>');
@@ -81,11 +82,18 @@ window.createEdition = ({$,escape,icon,num,open,passage,labels}) => {
   return {
     books, name:'论语', label:'论语第', store:'lunyu.v1', prefix:'c', numbered:true,
     sectionId:(n,j)=>'s'+n+'-'+j,
-    extra, anchors:'.lesson-head,.exchange h4,.prompt', sections:'.section',
-    noteHash:/^#(?:r\d|chen-cai)/,
+    extra, anchors:'.lesson-head,.exchange h4,.prompt',
+    reading:window.LUNYU.reading, endLabel:'篇末读记',
+    navEnd:n=>'<a class="with-note" href="#end'+n+'">篇末读记</a>'+
+      '<a class="with-note" href="#summary'+n+'">篇章提纲</a>',
+    ending({end},n){
+      return '<section class="ending with-note" id="end'+n+'"><div class="kicker">篇末读记</div>'+
+        '<h2>'+escape(end.title)+'</h2>'+end.body.map(p=>'<p>'+escape(p)+'</p>').join('')+'</section>';
+    },
+    noteHash:/^#(?:r\d|chen-cai|end|summary|flow|links)/,
     chapterNumber(hash){
       if(/^#chen-cai(?:-(?:kun|zilu|zigong|yanhui)(?:-[1-3])?)?$/.test(hash))return 15;
-      const m=hash.match(/^#(?:c|s|e|r)([1-9]|1\d|20)(?:-\d+)?$/);
+      const m=hash.match(/^#(?:c|s|e|r|end|summary|flow|links)([1-9]|1\d|20)(?:[-_]\d+)?$/);
       return m?Number(m[1]):0;
     },
     searchTitle:'搜索论语', placeholder:'如　学而时习之、陈蔡问对、15.1',searchSection,searchEnd

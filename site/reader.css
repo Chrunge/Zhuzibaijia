@@ -131,6 +131,11 @@ details.reflection[open] summary{margin-bottom:7px}
 .chapter-summary li a svg{width:.9em;height:.9em;transform:rotate(-90deg)}
 .chapter-summary li p{color:var(--body)}
 .chapter-summary .fine{margin:8px 0 15px}
+.dialogue-links{display:flex;flex-wrap:wrap;gap:.1em 1.35em;margin-top:1.2em}
+.dialogue-links h4{width:100%;font-size:.95em}
+.dialogue-links a{display:inline-flex;align-items:center;min-height:40px;font-size:max(14px,.85em);color:var(--accent)}
+.dialogue-links a:hover{text-decoration:underline;text-underline-offset:4px}
+.dialogue-links svg{height:.85em;width:.85em;margin-left:.25em;transform:rotate(-45deg)}
 summary{cursor:pointer;color:var(--accent)}
 #turn{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:28px 0;font:17px var(--serif);color:var(--accent)}
 #turn a{display:flex;align-items:center;gap:7px}
@@ -165,7 +170,7 @@ mark{background:var(--rose);color:var(--rust)}
 .connections{background:var(--tint);padding:21px clamp(17px,3vw,32px);margin:12px 0 0;border-radius:6px}
 .connections h3{font-size:1.12em;color:var(--accent);margin:0 0 8px}
 .connections p+p,#overview-end p+p{margin-top:.75em}
-.connections a,#overview>p a{white-space:nowrap;color:var(--accent);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 42%,transparent);text-underline-offset:.23em}
+.connections a,#overview>p a{color:var(--accent);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 42%,transparent);text-underline-offset:.23em}
 .connections a:hover,#overview a:hover,#readEssays:hover{color:var(--rust)}
 #overview{font:calc(var(--size)*.92)/2 var(--serif);letter-spacing:.025em;border-top:1px solid var(--line);padding:clamp(35px,5vw,60px) 0 0}
 #overview h2{font-size:1.55em;line-height:1.55;text-wrap:balance;margin:12px 0 18px}

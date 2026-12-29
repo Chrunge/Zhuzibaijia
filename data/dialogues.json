@@ -1,0 +1,214 @@
+{
+  "D1": {
+    "label": "《道德经》对话 · 第一卷",
+    "url": "https://chrunge.github.io/blog/reading-laozi-dialogues/#第一卷破执总纲第一章真义与认知的减法"
+  },
+  "D10": {
+    "label": "《道德经》对话 · 第十卷",
+    "url": "https://chrunge.github.io/blog/reading-laozi-dialogues/#第十卷言筌解毒日常语汇反思与终极行道底线"
+  },
+  "D2": {
+    "label": "《道德经》对话 · 第二卷",
+    "url": "https://chrunge.github.io/blog/reading-laozi-dialogues/#第二卷儒道互映人道治世与天道玄微"
+  },
+  "D6": {
+    "label": "《道德经》对话 · 第六卷",
+    "url": "https://chrunge.github.io/blog/reading-laozi-dialogues/#第六卷逍遥红尘庄周哲学的现实落地与生死大观"
+  },
+  "D7": {
+    "label": "《道德经》对话 · 第七卷",
+    "url": "https://chrunge.github.io/blog/reading-laozi-dialogues/#第七卷深夜问心三十而立的现代困惑与安命阶梯"
+  },
+  "D8": {
+    "label": "《道德经》对话 · 第八卷",
+    "url": "https://chrunge.github.io/blog/reading-laozi-dialogues/#第八卷齐物辨析破除虚无主义与现代阶级鄙视链"
+  },
+  "F1": {
+    "label": "《夫子之道》 · 第一卷",
+    "url": "https://chrunge.github.io/blog/reading-confucius-dialogues/#第一卷责任君子与陷阱"
+  },
+  "F10": {
+    "label": "《夫子之道》 · 第十卷",
+    "url": "https://chrunge.github.io/blog/reading-confucius-dialogues/#第十卷生死深夜与自省"
+  },
+  "F11": {
+    "label": "《夫子之道》 · 第十一卷",
+    "url": "https://chrunge.github.io/blog/reading-confucius-dialogues/#第十一卷五问ai时代与真诚"
+  },
+  "F2": {
+    "label": "《夫子之道》 · 第二卷",
+    "url": "https://chrunge.github.io/blog/reading-confucius-dialogues/#第二卷为学之路"
+  },
+  "F3": {
+    "label": "《夫子之道》 · 第三卷",
+    "url": "https://chrunge.github.io/blog/reading-confucius-dialogues/#第三卷观物映己松柏无力与一生的刻度"
+  },
+  "F4": {
+    "label": "《夫子之道》 · 第四卷",
+    "url": "https://chrunge.github.io/blog/reading-confucius-dialogues/#第四卷夫子其人"
+  },
+  "F6": {
+    "label": "《夫子之道》 · 第六卷",
+    "url": "https://chrunge.github.io/blog/reading-confucius-dialogues/#第六卷红尘烟火与识人之术"
+  },
+  "F7": {
+    "label": "《夫子之道》 · 第七卷",
+    "url": "https://chrunge.github.io/blog/reading-confucius-dialogues/#第七卷中庸之道"
+  },
+  "F8": {
+    "label": "《夫子之道》 · 第八卷",
+    "url": "https://chrunge.github.io/blog/reading-confucius-dialogues/#第八卷美德之树与义利铁律"
+  },
+  "F9": {
+    "label": "《夫子之道》 · 第九卷",
+    "url": "https://chrunge.github.io/blog/reading-confucius-dialogues/#第九卷三家归宗与三十二字诀"
+  },
+  "K02": {
+    "label": "共参 K02 · 能力与责任",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k02夫子之道-第-2-轮对话对象孔子夫子"
+  },
+  "K08": {
+    "label": "共参 K08 · 好学要学什么",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k08夫子之道-第-8-轮对话对象孔子夫子"
+  },
+  "K10": {
+    "label": "共参 K10 · 孝与恕",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k10夫子之道-第-10-轮对话对象孔子夫子"
+  },
+  "K12": {
+    "label": "共参 K12 · 助人和启发",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k12夫子之道-第-12-轮对话对象孔子夫子"
+  },
+  "K18": {
+    "label": "共参 K18 · 岁寒与日久",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k18夫子之道-第-18-轮对话对象孔子夫子"
+  },
+  "K23": {
+    "label": "共参 K23 · 两种不惑",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k23夫子之道-第-23-轮对话对象孔子夫子"
+  },
+  "K32": {
+    "label": "共参 K32 · 哀矜而勿喜",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k32夫子之道-第-32-轮对话对象孔子夫子"
+  },
+  "K33": {
+    "label": "共参 K33 · 该不该劝人",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k33夫子之道-第-33-轮对话对象孔子夫子"
+  },
+  "K34": {
+    "label": "共参 K34 · 怎样识人",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k34夫子之道-第-34-轮对话对象孔子夫子"
+  },
+  "K36": {
+    "label": "共参 K36 · 既往不咎",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k36夫子之道-第-36-轮对话对象孔子夫子"
+  },
+  "K43": {
+    "label": "共参 K43 · 面对隐者的嘲讽",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k43夫子之道-第-43-轮对话对象孔子夫子"
+  },
+  "K49": {
+    "label": "共参 K49 · 教人与中庸",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k49夫子之道-第-49-轮对话对象孔子夫子"
+  },
+  "K53": {
+    "label": "共参 K53 · 今天怎样行礼",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k53夫子之道-第-53-轮对话对象孔子夫子"
+  },
+  "K54": {
+    "label": "共参 K54 · 知、仁、勇",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k54夫子之道-第-54-轮对话对象孔子夫子"
+  },
+  "K57": {
+    "label": "共参 K57 · 守信的分寸",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k57夫子之道-第-57-轮对话对象孔子夫子"
+  },
+  "K58": {
+    "label": "共参 K58 · 见义与勇",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k58夫子之道-第-58-轮对话对象孔子夫子"
+  },
+  "K60": {
+    "label": "共参 K60 · 中庸札记改稿",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k60k61-融合定稿夫子之道-第-6061-轮对话对象孔子夫子"
+  },
+  "K64": {
+    "label": "共参 K64 · 三十二字自勉",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k64夫子之道-第-64-轮对话对象孔子夫子"
+  },
+  "K65": {
+    "label": "共参 K65 · 亲友离世",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k65夫子之道-第-65-轮对话对象孔子夫子"
+  },
+  "K66": {
+    "label": "共参 K66 · 别再夸我读懂了",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k66夫子之道-第-66-轮对话对象孔子夫子"
+  },
+  "K72": {
+    "label": "共参 K72 · 读论语五问",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k72夫子之道-第-72-轮对话对象孔子夫子"
+  },
+  "K74": {
+    "label": "共参 K74 · 借来的眼光",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k74夫子之道-第-74-轮对话对象孔子夫子"
+  },
+  "K75": {
+    "label": "共参 K75 · 真诚与表达",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k75夫子之道-第-75-轮对话对象孔子夫子"
+  },
+  "K76": {
+    "label": "共参 K76 · 给“殆已”续字",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#k76夫子之道-第-76-轮对话对象孔子夫子"
+  },
+  "L09": {
+    "label": "共参 L09 · 无为与日常",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l09道德经-第-9-轮对话对象老子老聃"
+  },
+  "L31": {
+    "label": "共参 L31 · 无己、无功、无名",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l31道德经-第-31-轮对话对象老子老聃"
+  },
+  "L44": {
+    "label": "共参 L44 · 何谓薪火相传",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l44道德经-第-44-轮对话对象老子老聃"
+  },
+  "L45": {
+    "label": "共参 L45 · 亲人病逝与哀伤",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l45道德经-第-45-轮对话对象老子老聃"
+  },
+  "L47": {
+    "label": "共参 L47 · 小大之辨与齐物",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l47道德经-第-47-轮对话对象老子老聃"
+  },
+  "L54": {
+    "label": "共参 L54 · 远虑与期待",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l54道德经-第-54-轮对话对象老子老聃"
+  },
+  "L56": {
+    "label": "共参 L56 · 齐物还有是非吗",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l56道德经-第-56-轮对话对象老子老聃"
+  },
+  "L58": {
+    "label": "共参 L58 · 恕与情",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l58道德经-第-58-轮对话对象老子老聃"
+  },
+  "L61": {
+    "label": "共参 L61 · 生活方式的高下",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l61道德经-第-61-轮对话对象老子老聃"
+  },
+  "L64": {
+    "label": "共参 L64 · 生有涯，知无涯",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l64道德经-第-64-轮对话对象老子老聃"
+  },
+  "L65": {
+    "label": "共参 L65 · 从“命也”到“乐也”",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l65道德经-第-65-轮对话对象老子老聃"
+  },
+  "L76": {
+    "label": "共参 L76 · 日常用词的反省",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l76道德经-第-76-轮对话对象老子老聃"
+  },
+  "L78": {
+    "label": "共参 L78 · 给自己的三条底线",
+    "url": "https://chrunge.github.io/blog/reading-confucius-laozi-collected/#l78道德经-第-78-轮对话对象老子老聃"
+  }
+}

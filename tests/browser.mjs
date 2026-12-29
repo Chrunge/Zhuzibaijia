@@ -41,12 +41,15 @@ try{
     await nav('summary'+n);
     await el('nav a[href="#summary'+n+'"][aria-current="location"]').waitFor({state:'attached'});
     assert(await visible('#text > .ending + .chapter-summary'));
-    assert.equal(await el('.connections p').count(),2);
+    assert.equal(await el('.connections p').count(),await p.evaluate(i=>window.ZHUANGZI.books[i].summary.connections.length,i));
+    assert.equal(await el('.connections a[href="#summary'+n+'"]').count(),0);
     assert.equal(await el('#overview').count(),i===6?1:0);
     const other=i<6?n+1:n-1;
     assert(await visible('#links'+n+' a[href="#summary'+other+'"]'));
     const steps=await p.evaluate(i=>window.ZHUANGZI.books[i].summary.steps,i);
     assert.equal(await el('.chapter-summary li').count(),steps.length);
+    assert(await el('.dialogue-links a').count()>=1);
+    assert(await el('.connections a[href^="lunyu/index.html#summary"]').count()>=1);
     for(const [j,step] of steps.entries()){
       const target='#z'+n+'_'+step.from;
       const link=el('#flow'+n+'_'+(j+1)+' a');
@@ -101,7 +104,7 @@ try{
   await p.waitForFunction(()=>location.hash==='#flow6_1'&&document.querySelector('#flow6_1')?.offsetHeight);
   assert.equal(await el('#notes').getAttribute('aria-checked'),'true');
   await click('#find');
-  await el('#query').fill('冒雨送饭');
+  await el('#query').fill('开篇问怎样知道哪些归天');
   await click('#hits a[href="#summary6"]');
   await p.waitForFunction(()=>location.hash==='#summary6');
   await nav('ch1');

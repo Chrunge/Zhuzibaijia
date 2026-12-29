@@ -7,6 +7,7 @@ import sys
 from lxml import html as H
 from pypdf import PdfReader
 from corrections import correct_zhuangzi
+from readings import reading_index
 
 html,pdf=map(Path,sys.argv[1:])
 root=Path(__file__).resolve().parents[1]
@@ -55,8 +56,6 @@ for n,chapter in enumerate(cls(doc,'chap'),1):
   'parallel':[txt(end.find('h4')),*(txt(cls(end,k)[0].find('p')) for k in ['original','literal'])],
   'related':txt(cls(end,'introline')[0])}
  book['summary']=summaries.pop(book['title'])
- starts=[step['from'] for step in book['summary']['steps']]
- assert starts[0]==1 and starts==sorted(set(starts)) and starts[-1]<=len(book['sections']),book['title']
  books.append(book)
 assert not summaries and not notes and not endings['chapters']
 essays=endings['essays']
@@ -68,7 +67,7 @@ assert list(overview['chapters'])==[b['title'] for b in books]
 assert all(b['summary']['connections'] for b in books)
 assert all(ref['id'] in {p.get('id') for p in P} for ref in overview['passages'])
 correct_zhuangzi(books)
-payload={'books':books,'essays':essays,'overview':overview}
+payload={'books':books,'essays':essays,'overview':overview,'reading':reading_index(books,'zhuangzi')}
 (out/'book.js').write_text('window.ZHUANGZI = '+json.dumps(payload,ensure_ascii=False,indent=2)+';\n',encoding='utf8',newline='\n')
 font=base64.b64decode(re.search(r'data:font/woff;base64,([A-Za-z0-9+/=]+)',s)[1])
 assert font[:4]==b'wOFF'

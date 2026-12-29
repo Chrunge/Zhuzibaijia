@@ -32,10 +32,32 @@ try{
     assert.equal(await el('.section').count(),count);
     assert.equal(await el('.section > .passage').count(),lines);
     assert.equal(await el('.lesson').count(),count);
+    assert(await shown('#end'+n));
+    assert(!await shown('#summary'+n+' ol'));
+    await menu();await click('nav a[href="#summary'+n+'"]');
+    await el('#summary'+n+'[open] ol').waitFor();
+    assert(await el('.dialogue-links a').count()>=1);
+    const targets=await el('.chapter-summary li a').evaluateAll(links=>links.map(a=>a.hash));
+    assert.deepEqual(targets,await p.evaluate(n=>window.LUNYU.books[n-1].summary.steps.map(s=>'#s'+n+'-'+s.from),n));
     glosses+=await el('.lesson > .passage .annotation,#chen-cai-kun-3 .annotation').count();
     assert(await fits(),'overflow '+width+' ch'+n);
   }
   assert.equal(glosses,104);
+  await click('#flow20_3 a');
+  await p.waitForFunction(()=>location.hash==='#s20-3');
+  await click('#notes');
+  assert(!await shown('#end20')&&!await shown('#summary20'));
+  await click('#find');await el('#query').fill('那只羊是谁的');
+  await click('#hits a[href="#end13"]');
+  await el('#end13').waitFor();
+  await click('#find');await el('#query').fill('名声、知人与交友');
+  await click('#hits a[href="#flow12_4"]');
+  await el('#summary12[open] #flow12_4').waitFor();
+  await click('#links12 a[href="../index.html#summary4"]');
+  await el('#summary4[open]').waitFor();
+  await click('#links4 a[href="lunyu/index.html#summary12"]');
+  await el('#summary12[open]').waitFor();
+  assert(await fits());
   await menu();await click('.shortcuts a');
   await el('#chen-cai').waitFor();
   assert.equal(await el('#chen-cai .passage').count(),12);
@@ -96,7 +118,7 @@ try{
   await el('body.night #chen-cai').waitFor();
   assert(await fits());
   assert.deepEqual(errors,[]);
-  console.log(width,'二十篇、三模式、双开关、陈蔡问对、搜索、六类附录、偏好测试通过');
+  console.log(width,'二十篇、提纲、跨书回读、三模式、双开关、陈蔡问对、搜索、六类附录、偏好测试通过');
   await p.close();
  }
 }finally{await browser.close()}

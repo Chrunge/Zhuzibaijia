@@ -65,6 +65,54 @@ test('《论语》同文重出、章中摘引及《诗》《大学》引文',()=
 });
 
 const data=name=>JSON.parse(readFileSync('data/'+name+'.json','utf8'));
+test('二十篇读记、提纲和章号与编辑稿及经文一致',()=>{
+  const input=data('lunyu-readings');
+  assert.deepEqual(Object.keys(input),Array.from(l,b=>b.title));
+  const covered=[];
+  for(const [i,{title,sections,end,summary}] of l.entries()){
+    assert.deepEqual(JSON.parse(JSON.stringify({end,summary})),input[title],title);
+    assert(end.title&&end.body.length>=2&&end.body.every(p=>p.trim()),title);
+    assert(summary.overview&&summary.connections.length,title);
+    assert.equal(summary.steps[0].from,1);
+    for(const [j,step] of summary.steps.entries()){
+      const limit=summary.steps[j+1]?.from??sections.length+1;
+      assert(Number.isInteger(step.from)&&step.from<limit&&step.title&&step.text,title);
+      for(let k=step.from;k<limit;k++)covered.push((i+1)+'.'+k);
+    }
+  }
+  assert.deepEqual(covered,Array.from(l,(b,i)=>Array.from(b.sections,(_,j)=>(i+1)+'.'+(j+1))).flat());
+  assert(l[19].end.body.some(p=>p.includes('对己知止，待人如心')));
+  assert(z[2].sections[0].note.includes('幸也'));
+  assert(!rows(z[2])[0][0].includes('幸也'));
+});
+
+test('逐篇核对两书跨篇链接和三份公开对话的出处',()=>{
+  const sources=data('dialogues'), used=new Set();
+  for(const [edition,other,base,name] of [
+    [window.ZHUANGZI,l,'lunyu/index.html','论语'],[window.LUNYU,z,'../index.html','庄子']
+  ]){
+    const {reading,books}=edition;
+    assert.deepEqual({...reading.links},Object.fromEntries(Array.from(other,(b,i)=>[name+'·'+b.title,base+'#summary'+(i+1)])));
+    for(const {title,summary} of books){
+      assert(summary.refs.length,title);
+      for(const key of summary.refs){
+        assert.deepEqual({...reading.sources[key]},sources[key]);
+        const url=new URL(sources[key].url);
+        assert.equal(url.origin,'https://chrunge.github.io');
+        assert.match(url.pathname,/^\/blog\/reading-(?:confucius-dialogues|laozi-dialogues|confucius-laozi-collected)\/$/);
+        assert(url.hash.length>1);
+        if(/^[KL]/.test(key))assert(url.hash.startsWith('#'+key.toLowerCase()));
+        used.add(key);
+      }
+      for(const [,ref] of summary.connections.join('').matchAll(/《([^《》]+)》/g)){
+        // A chapter may name itself in prose. Only other titles need a link.
+        if(ref!==title)assert(reading.links[ref]||books.some(b=>b.title===ref),title+' → '+ref);
+      }
+    }
+  }
+  assert.deepEqual([...used].sort(),Object.keys(sources).sort());
+});
+
 test('逐章核对延伸阅读的出处、短评与保留的问题',()=>{
   const prompts=data('prompts');
   for(const [i,b] of l.entries()){

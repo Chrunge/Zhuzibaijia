@@ -80,7 +80,8 @@ test('篇章联系可回读相邻篇，卷末总览与整理稿和段落相符',
     const {theme,text}=overview.chapters[title];
     assert(theme.trim()&&text.trim());
     const refs=Array.from(summary.connections.join('').matchAll(/《([^《》]+)》/g),m=>m[1]);
-    assert(refs.every(name=>titles.includes(name)));
+    assert(refs.every(name=>titles.includes(name)||Object.hasOwn(ctx.window.ZHUANGZI.reading.links,name)));
+    assert(refs.some(name=>name.startsWith('论语·')));
     for(const near of [titles[i-1],titles[i+1]].filter(Boolean))assert(refs.includes(near),title+' → '+near);
     if(i===6)assert(titles.slice(0,6).every(name=>refs.includes(name)));
   });

@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 
 from lxml import html
 from corrections import correct_lunyu
+from readings import reading_index
 
 root = Path(__file__).resolve().parents[1]
 out = root / 'site' / 'lunyu'
@@ -140,7 +141,12 @@ for key in ('guide', 'about'):
                             .replace('对读提示', '短评或问题')
                             .replace('对读问题为编者所拟。', '短评和问题为编者所写。'))
 correct_lunyu(books)
-payload = {'books': books, 'dialogue': dialogue, 'indexes': indexes}
+readings = json.loads((root / 'data' / 'lunyu-readings.json').read_text('utf8'))
+assert list(readings) == [b['title'] for b in books], '篇末读记顺序与二十篇不符'
+for book in books:
+    note = readings[book['title']]
+    book['end'], book['summary'] = note['end'], note['summary']
+payload = {'books': books, 'dialogue': dialogue, 'indexes': indexes, 'reading': reading_index(books, 'lunyu')}
 font = base64.b64decode(re.search(r'data:font/woff;base64,([A-Za-z0-9+/=]+)', source)[1])
 license_text = source.rsplit('<!--', 1)[-1].split('-->', 1)[0].strip()
 assert font[:4] == b'wOFF' and 'SIL OPEN FONT LICENSE' in license_text

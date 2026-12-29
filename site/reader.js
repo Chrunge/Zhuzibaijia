@@ -14,7 +14,7 @@
       '<p class="original">'+escape(old)+'</p><p class="translation">'+escape(modern)+'</p></div>'+
       annotation(comment)+'</div>';
   }
-  const edition=window.createEdition({$,escape,icon,num,open,passage,annotation,labels});
+  const edition=window.createEdition({$,escape,icon,num,open,passage,annotation,labels,linkedChapters});
   const {books,store,prefix,sectionId,noteHash}=edition;
   // Share the original source numbering between navigation, rendering and search.
   const passageAliases=new Map();
@@ -69,6 +69,35 @@
     }
     schedule();
   }
+  function linkedChapters(text,n){
+    return escape(text).replace(/《([^《》]+)》/g,(label,title)=>{
+      const local=books.findIndex(b=>b.title===title)+1;
+      const url=local && local!==n ? '#summary'+local : edition.reading.links[title];
+      return url ? '<a href="'+escape(url)+'">'+label+'</a>' : label;
+    });
+  }
+  function chapterSummary(book,n){
+    const {overview,steps,connections,refs}=book.summary;
+    const outline=steps.map((step,i)=>{
+      const first=step.from, last=(steps[i+1]?.from||book.sections.length+1)-1;
+      const range=edition.numbered ? n+'.'+first+(first===last?'':'–'+n+'.'+last) :
+        '第'+num(first-1)+(first===last?'':'至'+num(last-1))+'节';
+      return '<li id="flow'+n+'_'+(i+1)+'"><a href="#'+sectionId(n,first)+'" title="回到'+
+        escape(book.sections[first-1].title)+'">'+range+icon('next')+'</a>'+
+        '<div><h4>'+escape(step.title)+'</h4><p>'+escape(step.text)+'</p></div></li>';
+    }).join('');
+    const sources=refs.map(key=>{
+      const {url,label}=edition.reading.sources[key];
+      return '<a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+escape(label)+icon('next')+'</a>';
+    }).join('');
+    return '<details class="chapter-summary with-note" id="summary'+n+'">'+
+      '<summary>篇章提纲　<span>概要、思想脉络与篇章联系</span></summary><h3>《'+escape(book.title)+'》概要</h3>'+
+      '<p>'+escape(overview)+'</p><h3>全篇思想脉络</h3><ol>'+outline+'</ol>'+
+      '<div class="connections" id="links'+n+'"><h3>篇章之间</h3>'+
+      connections.map(p=>'<p>'+linkedChapters(p,n)+'</p>').join('')+'</div>'+
+      '<div class="dialogue-links"><h4>回看读书对话</h4>'+sources+'</div>'+
+      (edition.credit?'<p class="fine">'+escape(edition.credit)+'</p>':'')+'</details>';
+  }
   function contents() {
     $('chapters').innerHTML=books.map((b,i)=>{
       const n=i+1, chosen=i===chapter;
@@ -95,13 +124,13 @@
       return '<section class="section" id="'+sectionId(n,j)+'"><h2><small>'+
         (edition.numbered?n+'.'+j:num(i))+'</small>'+escape(s.title)+'</h2>'+
         labels+rows+edition.extra(s,n,j)+'</section>';
-    }).join('')+(edition.ending?.(b,n)||'');
+    }).join('')+edition.ending(b,n)+chapterSummary(b,n)+(edition.afterSummary?.(n)||'');
     edition.afterRender?.();
     const turn=(to,dir)=>'<a class="'+dir+'" href="#'+prefix+to+'">'+icon('next')+'<span>'+(dir==='prev'?'上一篇':'下一篇')+'　'+books[to-1].title+'</span></a>';
     $('turn').innerHTML=(n>1?turn(n-1,'prev'):'')+
       (n<books.length?turn(n+1,'next'):'<a href="#'+prefix+'1" class="next">'+icon('next')+'回到卷首</a>');
-    anchors=all('.passage,'+edition.anchors);
-    sections=all(edition.sections);
+    anchors=all('.passage,.ending,.chapter-summary > summary,.chapter-summary li,.connections,'+edition.anchors);
+    sections=all('.section,.ending,.chapter-summary'+(edition.moreSections?','+edition.moreSections:''));
     if(!narrow.matches)$('contents').scrollTop=0;
   }
   function update() {
@@ -245,6 +274,10 @@
           });
           edition.searchSection(hit,s,i+1,k+1);
         });
+        hit([b.end.title,...b.end.body].join(' '),'end'+(i+1),edition.endLabel,'notes');
+        hit(b.summary.overview,'summary'+(i+1),'篇末概要','notes');
+        b.summary.steps.forEach((step,j)=>hit(step.title+'　'+step.text,'flow'+(i+1)+'_'+(j+1),'全篇思想脉络','notes'));
+        hit(b.summary.connections.join(' '),'links'+(i+1),'篇章之间','notes');
         edition.searchBook?.(hit,b,i);
       });
       edition.searchEnd?.(addHit);
